@@ -1,0 +1,1895 @@
+input AdminInvoiceFilter {
+  userId: UUID = null
+  kind: InvoiceKind = null
+  status: InvoiceStatus = null
+  invoiceNumber: String = null
+  since: DateTime = null
+  until: DateTime = null
+}
+
+type AdminLLMModel {
+  id: UUID!
+  providerId: UUID!
+  provider: String!
+  name: String!
+  displayName: String!
+  contextWindow: Int
+  maxOutputTokens: Int
+  inputPricePerMillion: Decimal!
+  outputPricePerMillion: Decimal!
+  supportsVision: Boolean!
+  supportsTools: Boolean!
+  supportsTemperature: Boolean!
+  defaultTemperature: Decimal
+  isDefault: Boolean!
+  settings: JSON
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type AdminNotification {
+  user: User
+  id: UUID!
+  userId: UUID!
+  type: String!
+  title: String!
+  body: String
+  data: JSON
+  readAt: DateTime
+  createdAt: DateTime!
+}
+
+input AdminNotificationFilter {
+  userId: UUID = null
+  type: String = null
+  unreadOnly: Boolean! = false
+
+  """Matches title or body"""
+  search: String = null
+  since: DateTime = null
+  until: DateTime = null
+}
+
+type AdminNotificationPage {
+  items: [AdminNotification!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type AdminPayment {
+  user: User
+  id: UUID!
+  subscriptionId: UUID
+  provider: PaymentProvider!
+  purpose: PaymentPurpose!
+  providerOrderId: String
+  providerPaymentId: String
+  amount: Decimal!
+  baseAmount: Decimal
+  taxAmount: Decimal!
+  taxRate: Decimal!
+  amountRefunded: Decimal!
+  currency: String!
+  status: PaymentStatus!
+  method: String
+  environment: String!
+  failureReason: String
+  paidAt: DateTime
+  createdAt: DateTime!
+  userId: UUID!
+}
+
+type AdminPaymentPage {
+  items: [AdminPayment!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type AdminSubscription {
+  """True for the free plan (no end date)"""
+  isUnlimited: Boolean!
+
+  """Whole days of validity left; null when unlimited or ended"""
+  remainingDays: Int
+  user: User
+  id: UUID!
+  plan: PlanSummary!
+  status: SubscriptionStatus!
+  provider: PaymentProvider
+  price: Decimal
+  currency: String
+  billingInterval: BillingInterval
+  currentPeriodStart: DateTime
+  currentPeriodEnd: DateTime
+  autoRenew: Boolean!
+  cancelAtPeriodEnd: Boolean!
+  canceledAt: DateTime
+  endedAt: DateTime
+  endReason: String
+  scheduledPlanId: UUID
+  renewsSubscriptionId: UUID
+  createdAt: DateTime!
+  planSnapshot: JSON
+  userId: UUID!
+}
+
+input AdminSubscriptionFilter {
+  userId: UUID = null
+  planCode: String = null
+  status: SubscriptionStatus = null
+  provider: PaymentProvider = null
+  paidOnly: Boolean! = false
+}
+
+type AdminSubscriptionPage {
+  items: [AdminSubscription!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type ApiLog {
+  user: User
+  id: UUID!
+  userId: UUID
+  requestId: String
+  method: String!
+  path: String!
+  statusCode: Int!
+  durationMs: Int!
+  ipAddress: String
+  userAgent: String
+  createdAt: DateTime!
+}
+
+input ApiLogFilter {
+  userId: UUID = null
+  method: String = null
+
+  """Contains"""
+  path: String = null
+  statusCode: Int = null
+
+  """Status 400 or above"""
+  errorsOnly: Boolean! = false
+  requestId: String = null
+  since: DateTime = null
+  until: DateTime = null
+}
+
+type ApiLogPage {
+  items: [ApiLog!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type ApiStats {
+  requests: Int!
+  clientErrors: Int!
+  serverErrors: Int!
+  averageDurationMs: Float
+  graphqlRequests: Int!
+}
+
+"""Who did what to which resource. Sensitive values are masked."""
+type AuditLog {
+  """The user who performed the action"""
+  actor: User
+  id: UUID!
+  userId: UUID
+  action: String!
+  entityType: String!
+  entityId: String
+  oldValues: JSON
+  newValues: JSON
+  ipAddress: String
+  requestId: String
+  createdAt: DateTime!
+}
+
+input AuditLogFilter {
+  """The actor"""
+  userId: UUID = null
+  action: String = null
+  entityType: String = null
+  entityId: String = null
+  requestId: String = null
+
+  """Matches action, entity type or entity id"""
+  search: String = null
+  since: DateTime = null
+  until: DateTime = null
+}
+
+type AuditLogPage {
+  items: [AuditLog!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+enum BillingInterval {
+  MONTH
+  YEAR
+}
+
+type BillingProfile {
+  legalName: String
+  email: String
+  phone: String
+  addressLine1: String
+  addressLine2: String
+  city: String
+  state: String
+  postalCode: String
+  country: String!
+
+  """15-character GSTIN"""
+  gstin: String
+  updatedAt: DateTime
+}
+
+input BillingProfileInput {
+  legalName: String = null
+  email: String = null
+  phone: String = null
+  addressLine1: String = null
+  addressLine2: String = null
+  city: String = null
+  state: String = null
+  postalCode: String = null
+  country: String! = "IN"
+
+  """15-character GSTIN"""
+  gstin: String = null
+}
+
+type BulkNotificationResult {
+  """Send again with this key to retry without duplicates"""
+  idempotencyKey: String!
+  created: Int!
+}
+
+type CacheKeyCount {
+  group: String!
+  keys: Int!
+}
+
+enum CacheNamespace {
+  PLANS
+  MODELS
+  PERMISSIONS
+  SUBSCRIPTIONS
+  DASHBOARD
+  ALL
+}
+
+type CacheStats {
+  redisOk: Boolean!
+  latencyMs: Float
+  error: String
+  usedMemory: String
+  connectedClients: Int
+
+  """Server-wide, since Redis started"""
+  keyspaceHits: Int
+  keyspaceMisses: Int
+
+  """This API process, since it started"""
+  processHits: Int!
+  processMisses: Int!
+  processErrors: Int!
+  hitRate: Float
+  keys: [CacheKeyCount!]!
+}
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+union ChatEvent = MessageStartEvent | SourcesEvent | DeltaEvent | DoneEvent | ErrorEvent | TitleEvent
+
+type Checkout {
+  paymentId: UUID!
+  attemptId: UUID!
+  subscriptionId: UUID!
+  provider: PaymentProvider!
+  orderId: String!
+  status: PaymentStatus!
+  recurring: Boolean!
+  amount: Decimal!
+  baseAmount: Decimal!
+  taxAmount: Decimal!
+  taxRate: Decimal!
+  currency: String!
+  clientData: JSON!
+}
+
+input CheckoutInput {
+  planId: UUID!
+  provider: PaymentProvider!
+
+  """
+  Set up a mandate (UPI Autopay / card / e-mandate) for automatic renewal
+  """
+  autoRenew: Boolean! = false
+}
+
+type ContextInfo {
+  droppedMessages: Int!
+}
+
+type Conversation {
+  """The conversation's default model, if one is set"""
+  model: ModelSummary
+  id: UUID!
+  title: String
+  modelId: UUID
+  systemPrompt: String
+  isArchived: Boolean!
+  isPinned: Boolean!
+  pinnedAt: DateTime
+  activeMessageId: UUID
+  lastMessageAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type ConversationPage {
+  items: [Conversation!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+input CreateConversationInput {
+  title: String = null
+  modelId: UUID = null
+  systemPrompt: String = null
+}
+
+input CreateLLMModelInput {
+  providerId: UUID!
+
+  """The provider's model id"""
+  name: String!
+  displayName: String!
+  contextWindow: Int = null
+  maxOutputTokens: Int = null
+  inputPricePerMillion: Decimal! = "0"
+  outputPricePerMillion: Decimal! = "0"
+  supportsVision: Boolean! = false
+  supportsTools: Boolean! = false
+  supportsTemperature: Boolean! = true
+  defaultTemperature: Decimal = null
+
+  """Request options, e.g. {"effort": "low"}; never credentials"""
+  settings: JSON = null
+  isActive: Boolean! = true
+}
+
+input CreateLLMProviderInput {
+  """e.g. anthropic, openai, gemini"""
+  name: String!
+  displayName: String!
+  isActive: Boolean! = true
+}
+
+input CreatePermissionInput {
+  name: String!
+  description: String = null
+}
+
+input CreatePlanInput {
+  code: String!
+  name: String!
+  price: Decimal!
+  description: String = null
+  currency: String! = "INR"
+  billingInterval: BillingInterval! = MONTH
+  dailyMessageLimit: Int = null
+  dailyTokenLimit: Int = null
+  monthlyTokenLimit: Int = null
+
+  """LLM API cost cap per billing period"""
+  monthlyCostLimit: Decimal = null
+
+  """e.g. {"rag": true, "max_file_size_mb": 20}"""
+  features: JSON! = {  }
+  modelIds: [UUID!]! = []
+
+  """Allow every model of these providers"""
+  providerNames: [String!]! = []
+  isActive: Boolean! = true
+  sortOrder: Int! = 0
+}
+
+input CreateRoleInput {
+  name: String!
+  description: String = null
+
+  """Permission names"""
+  permissions: [String!]! = []
+}
+
+input CreateUserInput {
+  email: String!
+  password: String!
+  fullName: String = null
+  role: String = null
+  isActive: Boolean! = true
+}
+
+type DailyUsage {
+  usageDate: Date!
+  messageCount: Int!
+  inputTokens: Int!
+  outputTokens: Int!
+  cost: Decimal!
+}
+
+type Dashboard {
+  """Redis health and hit rates (live, not cached)"""
+  cache: CacheStats!
+  since: DateTime!
+  until: DateTime!
+  users: DashboardUsers!
+  subscriptions: DashboardSubscriptions!
+  revenue: [Revenue!]!
+  chat: DashboardChat!
+  usage: DashboardUsage!
+  providers: [ProviderUsage!]!
+  api: ApiStats!
+  generatedAt: DateTime!
+}
+
+type DashboardChat {
+  conversations: Int!
+  newConversations: Int!
+
+  """Messages in the period"""
+  messages: Int!
+  failedMessages: Int!
+}
+
+type DashboardSubscriptions {
+  activePaid: Int!
+  activeFree: Int!
+  pending: Int!
+
+  """Paid subscriptions started in the period"""
+  newPaid: Int!
+  byPlan: [PlanCount!]!
+}
+
+type DashboardUsage {
+  inputTokens: Int!
+  outputTokens: Int!
+  totalTokens: Int!
+  cost: Decimal!
+  llmCalls: Int!
+}
+
+type DashboardUsers {
+  total: Int!
+  active: Int!
+  verified: Int!
+
+  """Registered in the period"""
+  new: Int!
+
+  """Signed in during the period"""
+  activeInPeriod: Int!
+}
+
+"""Date (isoformat)"""
+scalar Date
+
+"""Date with time (isoformat)"""
+scalar DateTime
+
+"""Decimal (fixed-point)"""
+scalar Decimal
+
+type DeltaEvent {
+  text: String!
+}
+
+type Document {
+  id: UUID!
+  fileName: String!
+  contentType: String!
+  sizeBytes: Int!
+  status: DocumentStatus!
+  stage: DocumentStage!
+  progress: Int!
+  errorMessage: String
+  chunkCount: Int!
+  pageCount: Int
+  sha256: String
+  embeddingModel: String
+  embeddingDimensions: Int
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  processedAt: DateTime
+}
+
+type DocumentAnswer {
+  conversationId: UUID!
+  userMessageId: UUID!
+  assistantMessageId: UUID!
+  status: String!
+  content: String!
+  sources: [SourceRef!]!
+  usage: TokenUsage
+  error: String
+}
+
+enum DocumentChatMode {
+  QA
+  SUMMARIZE
+}
+
+"""
+A question about documents: the conversation's attached documents, or documentIds (your ready documents), or all your documents when neither is set
+"""
+input DocumentMessageInput {
+  content: String!
+  documentIds: [UUID!] = null
+  mode: DocumentChatMode! = QA
+  modelId: UUID = null
+  temperature: Float = null
+  parentMessageId: UUID = null
+  clientRequestId: String = null
+}
+
+type DocumentPage {
+  items: [Document!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+"""Processing status: stage and progress (0-100) until READY or FAILED"""
+type DocumentProgress {
+  id: UUID!
+  status: DocumentStatus!
+  stage: DocumentStage!
+  progress: Int!
+  errorMessage: String
+  chunkCount: Int!
+  updatedAt: DateTime!
+}
+
+type DocumentSearchHit {
+  chunkId: UUID!
+  documentId: UUID!
+  fileName: String!
+  content: String!
+  score: Float!
+  pageStart: Int
+  pageEnd: Int
+  heading: String
+}
+
+input DocumentSearchInput {
+  query: String!
+  documentIds: [UUID!] = null
+  topK: Int! = 10
+  minScore: Float = null
+  hybrid: Boolean = null
+  pageFrom: Int = null
+  pageTo: Int = null
+  contentTypes: [String!] = null
+}
+
+enum DocumentSort {
+  CREATED_AT
+  FILE_NAME
+  SIZE
+}
+
+enum DocumentStage {
+  UPLOADING
+  SCANNING
+  QUEUED
+  EXTRACTING
+  CHUNKING
+  EMBEDDING
+  INDEXING
+  DONE
+  FAILED
+}
+
+enum DocumentStatus {
+  UPLOADING
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+  QUARANTINED
+  DELETED
+}
+
+type DoneEvent {
+  assistantMessageId: UUID!
+  status: String!
+  finishReason: String
+  usage: TokenUsage
+  durationMs: Int!
+}
+
+input EditMessageInput {
+  modelId: UUID = null
+  temperature: Float = null
+  useDocuments: Boolean = null
+  documentIds: [UUID!] = null
+  documentMode: String! = "qa"
+  clientRequestId: String = null
+  content: String!
+}
+
+"""What your plan allows (models, features, limits) and what's left"""
+type Entitlements {
+  planCode: String!
+  planName: String!
+  subscriptionId: UUID
+  subscriptionStatus: SubscriptionStatus
+  accessEndsAt: DateTime
+  allowedModelIds: [UUID!]!
+  ragEnabled: Boolean!
+  documentUploadEnabled: Boolean!
+  maxDocuments: Int!
+  maxFileSizeMb: Int!
+  features: JSON!
+  dailyMessageLimit: Int
+  dailyTokenLimit: Int
+  monthlyTokenLimit: Int
+  monthlyCostLimit: Decimal
+  remaining: RemainingLimits!
+}
+
+type ErrorEvent {
+  code: String!
+  message: String!
+  assistantMessageId: UUID!
+}
+
+input FeedbackInput {
+  """1 (good) or -1 (bad)"""
+  rating: Int!
+  comment: String = null
+}
+
+input ForgotPasswordInput {
+  email: String!
+}
+
+"""The app's own tokens (never Google's) plus the signed-in account"""
+type GoogleAuthPayload {
+  accessToken: String!
+  refreshToken: String!
+  tokenType: String!
+  expiresIn: Int!
+
+  """True when this sign-in created the account"""
+  isNewUser: Boolean!
+  message: String!
+  user: User!
+}
+
+input InitializeDocumentUploadInput {
+  fileName: String!
+  contentType: String = null
+  sizeBytes: Int!
+
+  """Hex SHA-256 of the file; duplicates are refused up front"""
+  sha256: String = null
+}
+
+type Invoice {
+  id: UUID!
+  kind: InvoiceKind!
+  invoiceNumber: String!
+  paymentId: UUID
+  subscriptionId: UUID
+  originalInvoiceId: UUID
+  amount: Decimal!
+  taxAmount: Decimal!
+  taxRate: Decimal!
+  totalAmount: Decimal!
+  currency: String!
+  status: InvoiceStatus!
+  paymentReference: String
+  customer: JSON
+  seller: JSON
+  details: JSON
+  issuedAt: DateTime
+  createdAt: DateTime!
+}
+
+enum InvoiceKind {
+  INVOICE
+  CREDIT_NOTE
+}
+
+type InvoicePage {
+  items: [Invoice!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+}
+
+"""
+The `JSON` scalar type represents JSON values as specified by [ECMA-404](https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf).
+"""
+scalar JSON @specifiedBy(url: "https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf")
+
+type LLMModel {
+  id: UUID!
+  provider: String!
+  name: String!
+  displayName: String!
+  contextWindow: Int
+  maxOutputTokens: Int
+  supportsVision: Boolean!
+  supportsTools: Boolean!
+  supportsTemperature: Boolean!
+  defaultTemperature: Decimal
+  isDefault: Boolean!
+  inputPricePerMillion: Decimal!
+  outputPricePerMillion: Decimal!
+  available: Boolean!
+}
+
+"""
+An LLM provider. API keys are never exposed; `configured` tells whether the server has one.
+"""
+type LLMProvider {
+  id: UUID!
+  name: String!
+  displayName: String!
+  isActive: Boolean!
+
+  """Whether the server has an API key for it (the key is never shown)"""
+  configured: Boolean!
+  modelCount: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Me {
+  id: UUID!
+  email: String!
+  fullName: String
+  isActive: Boolean!
+  isVerified: Boolean!
+  roleId: UUID
+  lastLoginAt: DateTime
+  createdAt: DateTime!
+  avatarUrl: String
+  role: String
+  permissions: [String!]!
+}
+
+type Message {
+  id: UUID!
+  parentId: UUID
+  role: MessageRole!
+  status: MessageStatus!
+  content: String!
+  modelId: UUID
+  inputTokens: Int
+  outputTokens: Int
+  finishReason: String
+  errorMessage: String
+  durationMs: Int
+  createdAt: DateTime!
+  sources: [MessageSource!]!
+  siblingIds: [UUID!]!
+}
+
+type MessagePage {
+  items: [Message!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+"""
+A document passage a reply cited (kept when the document is deleted; documentId is then null)
+"""
+type MessageSource {
+  chunkId: UUID
+  score: Float
+  rank: Int!
+  documentId: UUID
+  fileName: String
+  pageStart: Int
+  pageEnd: Int
+  snippet: String
+}
+
+type MessageStartEvent {
+  conversationId: UUID!
+  userMessageId: UUID!
+  assistantMessageId: UUID!
+  model: String!
+  context: ContextInfo!
+}
+
+enum MessageStatus {
+  STREAMING
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+type ModelSummary {
+  id: UUID!
+  provider: String!
+  name: String!
+  displayName: String!
+}
+
+type ModelUsageType {
+  model: String!
+  requests: Int!
+  inputTokens: Int!
+  outputTokens: Int!
+  cost: Decimal!
+}
+
+type Mutation {
+  """The API key is read from the server environment, never sent here"""
+  createLlmProvider(input: CreateLLMProviderInput!): LLMProvider!
+
+  """Rename or (de)activate; a deactivated provider's models are hidden"""
+  updateLlmProvider(id: UUID!, input: UpdateLLMProviderInput!): LLMProvider!
+
+  """Only providers without models"""
+  deleteLlmProvider(id: UUID!): OperationResult!
+  createLlmModel(input: CreateLLMModelInput!): AdminLLMModel!
+
+  """Pricing, token limits, capabilities, settings or activation"""
+  updateLlmModel(id: UUID!, input: UpdateLLMModelInput!): AdminLLMModel!
+
+  """Used when a request names no model; replaces the previous default"""
+  setDefaultLlmModel(id: UUID!): AdminLLMModel!
+
+  """Only models never used; deactivate used ones instead"""
+  deleteLlmModel(id: UUID!): OperationResult!
+
+  """Only plans nobody subscribed to; deactivate the others"""
+  deletePlan(id: UUID!): OperationResult!
+
+  """Cancel a user's paid plan, at the period end (default) or now"""
+  adminCancelSubscription(
+    userId: UUID!
+
+    """Why (kept in the audit log); 3-500 chars"""
+    reason: String!
+    immediately: Boolean! = false
+  ): AdminSubscription!
+
+  """Add days to a user's current paid period (not with a gateway mandate)"""
+  adminExtendSubscription(
+    userId: UUID!
+    days: Int!
+
+    """Why (kept in the audit log); 3-500 chars"""
+    reason: String!
+  ): AdminSubscription!
+  sendNotification(userId: UUID!, input: SendNotificationInput!): AdminNotification!
+
+  """
+  To every active user matching the audience; repeating the idempotency key never notifies anyone twice
+  """
+  sendBulkNotification(
+    input: SendNotificationInput!
+    audience: NotificationAudienceInput = null
+
+    """
+    Any unique string; repeating it returns the original result instead of acting twice
+    """
+    idempotencyKey: String = null
+  ): BulkNotificationResult!
+  register(input: RegisterInput!): User!
+
+  """Email a new verification link to the signed-in user"""
+  requestEmailVerification: OperationResult!
+
+  """Confirm an email address with the token from the verification link"""
+  verifyEmail(token: String!): OperationResult!
+  login(input: LoginInput!): TokenPair!
+
+  """
+  Sign in (or sign up) with a Google ID token from Google Identity Services. Returns this app's tokens; Google's token is verified and discarded.
+  """
+  googleLogin(idToken: String!): GoogleAuthPayload!
+
+  """
+  A single-use nonce to pass to google.accounts.id.initialize; the ID token must then carry it (required when GOOGLE_REQUIRE_NONCE is on)
+  """
+  googleNonce: String!
+
+  """
+  Link a Google account to the signed-in account, so it can sign in with Google too
+  """
+  linkGoogleAccount(idToken: String!): User!
+
+  """
+  Exchange a refresh token for a new pair (each refresh token works once)
+  """
+  refreshToken(input: RefreshTokenInput!): TokenPair!
+  logout(input: RefreshTokenInput!): OperationResult!
+
+  """Sign out every session of the current user"""
+  logoutAll: OperationResult!
+
+  """Always succeeds, so it never reveals which emails are registered"""
+  forgotPassword(input: ForgotPasswordInput!): OperationResult!
+  resetPassword(input: ResetPasswordInput!): OperationResult!
+  changePassword(input: ChangePasswordInput!): OperationResult!
+  createPlan(input: CreatePlanInput!): Plan!
+
+  """
+  Existing subscriptions keep their purchase price; limits apply from the next request
+  """
+  updatePlan(id: UUID!, input: UpdatePlanInput!): Plan!
+  activatePlan(id: UUID!): Plan!
+
+  """
+  New users can't select it; current subscribers keep it until their period ends
+  """
+  deactivatePlan(id: UUID!): Plan!
+
+  """
+  Upgrades wait for payment; downgrades take effect at the end of the period
+  """
+  changePlan(planId: UUID!): PlanChange!
+
+  """A pending renewal; once paid it starts when the current period ends"""
+  renewSubscription: PlanSubscription!
+
+  """
+  At the end of the period by default; immediately returns you to Free now
+  """
+  cancelSubscription(immediately: Boolean! = false): PlanSubscription!
+  cancelPendingSubscription: PlanSubscription!
+
+  """Undo a scheduled cancellation or downgrade"""
+  resumeSubscription: PlanSubscription!
+  setAutoRenew(autoRenew: Boolean!): PlanSubscription!
+
+  """
+  Start paying for a plan. The amount (GST included) is computed by the server.
+  """
+  checkout(
+    input: CheckoutInput!
+
+    """
+    Any unique string; repeating it returns the original result instead of acting twice
+    """
+    idempotencyKey: String = null
+  ): Checkout!
+
+  """Pay for the next period of your current plan"""
+  renewalCheckout(
+    input: RenewalCheckoutInput!
+
+    """
+    Any unique string; repeating it returns the original result instead of acting twice
+    """
+    idempotencyKey: String = null
+  ): Checkout!
+
+  """
+  Razorpay Checkout's result; status and amount are fetched from Razorpay
+  """
+  verifyRazorpayPayment(input: RazorpayVerifyInput!): Payment!
+
+  """
+  After returning from Stripe Checkout; the session is fetched from Stripe
+  """
+  confirmStripePayment(sessionId: String!): Payment!
+
+  """Try a failed or abandoned payment again"""
+  retryPayment(paymentId: UUID!, provider: PaymentProvider = null, autoRenew: Boolean = null): Checkout!
+  cancelPayment(paymentId: UUID!): Payment!
+
+  """
+  Name, address and GSTIN for future invoices; no card or bank details are stored
+  """
+  saveBillingProfile(input: BillingProfileInput!): BillingProfile!
+
+  """
+  Full refund (omit amount) or partial; access then follows the refund policy
+  """
+  refundPayment(
+    paymentId: UUID!
+    input: RefundInput!
+
+    """
+    Any unique string; repeating it returns the original result instead of acting twice
+    """
+    idempotencyKey: String = null
+  ): Refund!
+
+  """
+  Drop cached data (reloaded from the database on next use). Rate-limit windows and usage counters are never cleared. Returns the number of keys deleted.
+  """
+  clearCache(namespace: CacheNamespace!): Int!
+  createConversation(input: CreateConversationInput = null): Conversation!
+
+  """Rename, or change the model or system prompt"""
+  updateConversation(id: UUID!, input: UpdateConversationInput!): Conversation!
+
+  """Soft delete: hidden everywhere, history is kept"""
+  deleteConversation(id: UUID!): OperationResult!
+  pinConversation(id: UUID!): Conversation!
+  unpinConversation(id: UUID!): Conversation!
+  archiveConversation(id: UUID!): Conversation!
+  unarchiveConversation(id: UUID!): Conversation!
+
+  """
+  Show the branch containing this message (e.g. one of a message's siblingIds)
+  """
+  setActiveMessage(conversationId: UUID!, messageId: UUID!): Conversation!
+
+  """
+  Stop a reply that's still streaming; the partial reply is saved as cancelled
+  """
+  stopGeneration(conversationId: UUID!, messageId: UUID!): OperationResult!
+  rateMessage(messageId: UUID!, input: FeedbackInput!): OperationResult!
+
+  """
+  Step 1 of a direct upload: checks your plan, size, storage and duplicates (send sha256), and returns where to upload the file
+  """
+  initializeDocumentUpload(input: InitializeDocumentUploadInput!): UploadTarget!
+
+  """
+  Step 2: after uploading, verify the file and queue it for processing (status PENDING, or QUARANTINED if the security scan blocks it)
+  """
+  completeDocumentUpload(documentId: UUID!): Document!
+
+  """Upload through the API (multipart). PDF, DOCX, TXT, CSV or Markdown."""
+  uploadDocument(file: Upload!): Document!
+
+  """
+  Several files at once (at most 10); each is checked separately and all must succeed
+  """
+  uploadDocuments(files: [Upload!]!): [Document!]!
+
+  """Deletes the document, its text and vectors at once, and its file"""
+  deleteDocument(id: UUID!): OperationResult!
+
+  """Process a failed (or stale) document again"""
+  retryDocumentProcessing(id: UUID!): Document!
+
+  """Questions in the conversation then use its attached documents"""
+  attachDocumentToConversation(conversationId: UUID!, documentId: UUID!): [Document!]!
+  detachDocumentFromConversation(conversationId: UUID!, documentId: UUID!): [Document!]!
+
+  """
+  Ask about your documents and get the whole reply with its sources (the documentChat subscription streams it instead)
+  """
+  sendDocumentMessage(conversationId: UUID!, input: DocumentMessageInput!): DocumentAnswer!
+  markNotificationRead(id: UUID!): OperationResult!
+  markNotificationUnread(id: UUID!): OperationResult!
+  markAllNotificationsRead: OperationResult!
+  updateMe(input: UpdateProfileInput!): Me!
+  createUser(input: CreateUserInput!): User!
+  updateUser(id: UUID!, input: UpdateUserInput!): User!
+
+  """
+  Deactivates the account and signs it out everywhere; its history is kept
+  """
+  deleteUser(id: UUID!): User!
+  assignRole(userId: UUID!, role: String!): User!
+
+  """Back to the default role (a regular user)"""
+  removeUserRole(userId: UUID!): User!
+
+  """Sign the user out everywhere (refresh tokens revoked)"""
+  revokeUserSessions(userId: UUID!): User!
+  createRole(input: CreateRoleInput!): Role!
+  updateRole(id: UUID!, input: UpdateRoleInput!): Role!
+  deleteRole(id: UUID!): OperationResult!
+
+  """Add permissions to a role (replace=true sets exactly this list)"""
+  assignPermission(roleId: UUID!, permissions: [String!]!, replace: Boolean! = false): Role!
+  unassignPermission(roleId: UUID!, permissions: [String!]!): Role!
+
+  """A custom permission (resource:action) for your own integrations"""
+  createPermission(input: CreatePermissionInput!): Permission!
+
+  """Built-in permissions can only have their description changed"""
+  updatePermission(id: UUID!, input: UpdatePermissionInput!): Permission!
+
+  """Only custom permissions"""
+  deletePermission(id: UUID!): OperationResult!
+}
+
+type Notification {
+  id: UUID!
+  type: String!
+  title: String!
+  body: String
+  data: JSON
+  readAt: DateTime
+  createdAt: DateTime!
+}
+
+"""Empty filters mean every active user"""
+input NotificationAudienceInput {
+  role: String = null
+
+  """Users currently on this plan"""
+  planCode: String = null
+  verifiedOnly: Boolean! = false
+
+  """At most 1000"""
+  userIds: [UUID!] = null
+}
+
+type NotificationPage {
+  items: [Notification!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type OperationResult {
+  success: Boolean!
+  message: String!
+}
+
+type Payment {
+  id: UUID!
+  subscriptionId: UUID
+  provider: PaymentProvider!
+  purpose: PaymentPurpose!
+  providerOrderId: String
+  providerPaymentId: String
+  amount: Decimal!
+  baseAmount: Decimal
+  taxAmount: Decimal!
+  taxRate: Decimal!
+  amountRefunded: Decimal!
+  currency: String!
+  status: PaymentStatus!
+  method: String
+  environment: String!
+  failureReason: String
+  paidAt: DateTime
+  createdAt: DateTime!
+}
+
+type PaymentAttempt {
+  id: UUID!
+  provider: PaymentProvider!
+  providerOrderId: String!
+  providerPaymentId: String
+  recurring: Boolean!
+  amount: Decimal!
+  currency: String!
+  status: PaymentAttemptStatus!
+  failureReason: String
+  expiresAt: DateTime
+  createdAt: DateTime!
+}
+
+enum PaymentAttemptStatus {
+  CREATED
+  SUCCEEDED
+  FAILED
+  EXPIRED
+}
+
+type PaymentDetail {
+  id: UUID!
+  subscriptionId: UUID
+  provider: PaymentProvider!
+  purpose: PaymentPurpose!
+  providerOrderId: String
+  providerPaymentId: String
+  amount: Decimal!
+  baseAmount: Decimal
+  taxAmount: Decimal!
+  taxRate: Decimal!
+  amountRefunded: Decimal!
+  currency: String!
+  status: PaymentStatus!
+  method: String
+  environment: String!
+  failureReason: String
+  paidAt: DateTime
+  createdAt: DateTime!
+  attempts: [PaymentAttempt!]!
+  refunds: [Refund!]!
+}
+
+type PaymentPage {
+  items: [Payment!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+}
+
+enum PaymentPurpose {
+  NEW
+  RENEWAL
+  RECURRING
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+type Permission {
+  """
+  Built-in permissions are checked by the code and can't be renamed or deleted
+  """
+  isBuiltIn: Boolean!
+  id: UUID!
+  name: String!
+  description: String
+}
+
+type PermissionPage {
+  items: [Permission!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type Plan {
+  id: UUID!
+  code: String!
+  name: String!
+  description: String
+  price: Decimal!
+  currency: String!
+  billingInterval: BillingInterval!
+  validity: String!
+  dailyMessageLimit: Int
+  dailyTokenLimit: Int
+  monthlyTokenLimit: Int
+  monthlyCostLimit: Decimal
+  features: JSON!
+  modelIds: [UUID!]!
+  providers: [String!]!
+  isActive: Boolean!
+  sortOrder: Int!
+}
+
+type PlanChange {
+  """pending_payment | scheduled | unchanged"""
+  action: String!
+  subscription: PlanSubscription!
+}
+
+type PlanCount {
+  planCode: String!
+  count: Int!
+}
+
+type PlanSubscription {
+  """True for the free plan (no end date)"""
+  isUnlimited: Boolean!
+
+  """Whole days of validity left; null when unlimited or ended"""
+  remainingDays: Int
+  id: UUID!
+  plan: PlanSummary!
+  status: SubscriptionStatus!
+  provider: PaymentProvider
+  price: Decimal
+  currency: String
+  billingInterval: BillingInterval
+  currentPeriodStart: DateTime
+  currentPeriodEnd: DateTime
+  autoRenew: Boolean!
+  cancelAtPeriodEnd: Boolean!
+  canceledAt: DateTime
+  endedAt: DateTime
+  endReason: String
+  scheduledPlanId: UUID
+  renewsSubscriptionId: UUID
+  createdAt: DateTime!
+}
+
+type PlanSubscriptionDetail {
+  """True for the free plan (no end date)"""
+  isUnlimited: Boolean!
+
+  """Whole days of validity left; null when unlimited or ended"""
+  remainingDays: Int
+  id: UUID!
+  plan: PlanSummary!
+  status: SubscriptionStatus!
+  provider: PaymentProvider
+  price: Decimal
+  currency: String
+  billingInterval: BillingInterval
+  currentPeriodStart: DateTime
+  currentPeriodEnd: DateTime
+  autoRenew: Boolean!
+  cancelAtPeriodEnd: Boolean!
+  canceledAt: DateTime
+  endedAt: DateTime
+  endReason: String
+  scheduledPlanId: UUID
+  renewsSubscriptionId: UUID
+  createdAt: DateTime!
+  planSnapshot: JSON
+}
+
+type PlanSubscriptionDetailPage {
+  items: [PlanSubscriptionDetail!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+type PlanSummary {
+  id: UUID!
+  code: String!
+  name: String!
+  billingInterval: BillingInterval!
+}
+
+type ProviderUsage {
+  provider: String!
+  llmCalls: Int!
+  inputTokens: Int!
+  outputTokens: Int!
+  cost: Decimal!
+}
+
+type Query {
+  """
+  Platform figures for [since, until) (default: the last 30 days, at most 366); refreshed every minute
+  """
+  adminDashboard(since: DateTime = null, until: DateTime = null): Dashboard!
+
+  """Providers with their model counts; API keys are never returned"""
+  llmProviders: [LLMProvider!]!
+  llmProvider(id: UUID!): LLMProvider!
+
+  """Every model, including inactive ones, with pricing and limits"""
+  adminLlmModels(providerId: UUID = null, includeInactive: Boolean! = true): [AdminLLMModel!]!
+  adminLlmModel(id: UUID!): AdminLLMModel!
+
+  """All users' subscriptions (history included), newest first"""
+  adminSubscriptions(filter: AdminSubscriptionFilter = null, offset: Int! = 0, limit: Int! = 20): AdminSubscriptionPage!
+  adminSubscription(id: UUID!): AdminSubscription!
+
+  """Invoices and credit notes of all users, newest first"""
+  adminInvoices(filter: AdminInvoiceFilter = null, offset: Int! = 0, limit: Int! = 20): InvoicePage!
+
+  """Notifications sent to users (history), newest first"""
+  adminNotifications(filter: AdminNotificationFilter = null, offset: Int! = 0, limit: Int! = 20): AdminNotificationPage!
+
+  """The audit trail (read-only), newest first"""
+  auditLogs(filter: AuditLogFilter = null, offset: Int! = 0, limit: Int! = 50): AuditLogPage!
+
+  """API requests (REST and GraphQL), when API_LOG_TO_DB is on"""
+  apiLogs(filter: ApiLogFilter = null, offset: Int! = 0, limit: Int! = 50): ApiLogPage!
+
+  """Active plans (public, cached)"""
+  plans: [Plan!]!
+  plan(id: UUID!): Plan!
+
+  """All plans, including deactivated ones"""
+  adminPlans: [Plan!]!
+  adminPlan(id: UUID!): Plan!
+
+  """Your payment history, newest first"""
+  payments(offset: Int! = 0, limit: Int! = 20): PaymentPage!
+
+  """One of your payments, with attempts and refunds"""
+  payment(id: UUID!): PaymentDetail!
+
+  """Your invoices and credit notes"""
+  invoices(offset: Int! = 0, limit: Int! = 20): InvoicePage!
+
+  """Invoice data; download the PDF from GET /api/invoices/{id}/pdf"""
+  invoice(id: UUID!): Invoice!
+  billingProfile: BillingProfile
+  adminPayments(status: PaymentStatus = null, userId: UUID = null, provider: PaymentProvider = null, since: DateTime = null, until: DateTime = null, offset: Int! = 0, limit: Int! = 20): AdminPaymentPage!
+  adminPayment(id: UUID!): PaymentDetail!
+  refunds(paymentId: UUID = null, offset: Int! = 0, limit: Int! = 20): RefundPage!
+
+  """
+  Active models; `available` = on your plan and the provider is configured
+  """
+  models: [LLMModel!]!
+
+  """Your conversations, pinned first, then most recent"""
+  conversations(
+    """Search titles and message text"""
+    q: String = null
+    archived: Boolean! = false
+    pinned: Boolean = null
+
+    """Include archived and unarchived"""
+    all: Boolean! = false
+    offset: Int! = 0
+    limit: Int! = 20
+  ): ConversationPage!
+  conversation(id: UUID!): Conversation!
+
+  """One branch of a conversation (the active one by default), oldest first"""
+  messages(conversationId: UUID!, leafId: UUID = null, offset: Int! = 0, limit: Int! = 50): MessagePage!
+
+  """Your documents: search by file name, filter by status, sort and page"""
+  documents(search: String = null, status: [DocumentStatus!] = null, sortBy: DocumentSort! = CREATED_AT, descending: Boolean! = true, offset: Int! = 0, limit: Int! = 20): DocumentPage!
+  document(id: UUID!): Document!
+
+  """Processing status; or subscribe to documentProgress"""
+  documentStatus(id: UUID!): DocumentProgress!
+  conversationDocuments(conversationId: UUID!): [Document!]!
+
+  """
+  Passages from your ready documents most relevant to a query (vector, or hybrid keyword + vector)
+  """
+  searchDocuments(input: DocumentSearchInput!): [DocumentSearchHit!]!
+
+  """The passages a reply cited"""
+  messageSources(messageId: UUID!): [MessageSource!]!
+
+  """Your documents as CSV (cells are safe to open in spreadsheets)"""
+  documentsCsv: String!
+  notifications(unreadOnly: Boolean! = false, offset: Int! = 0, limit: Int! = 20): NotificationPage!
+
+  """Your current subscription (the free plan has no end date)"""
+  currentSubscription: PlanSubscriptionDetail!
+
+  """A plan change or renewal waiting for payment"""
+  pendingSubscription: PlanSubscriptionDetail
+
+  """Every subscription you've had, newest first"""
+  subscriptions(offset: Int! = 0, limit: Int! = 20): PlanSubscriptionDetailPage!
+
+  """
+  What your plan allows right now (models, features, limits) and what's left; paid access ends with the paid period even before expiry runs
+  """
+  entitlements: Entitlements!
+
+  """Today's usage (and this period's) against your plan's limits"""
+  usage: UsageSummary!
+
+  """Daily usage, oldest first"""
+  usageHistory(days: Int! = 30): [DailyUsage!]!
+
+  """Messages, tokens and cost left today and this billing period"""
+  remainingLimits: RemainingLimits!
+
+  """Redis health, cache hit rates and key counts"""
+  cacheStats: CacheStats!
+
+  """Messages, tokens and LLM cost across all users"""
+  usageStats(days: Int! = 30, top: Int! = 10): UsageStats!
+
+  """The signed-in user with role and permissions"""
+  me: Me!
+  user(id: UUID!): User!
+
+  """Search, filter, sort and page users"""
+  users(filter: UserFilter = null, sort: UserSort = null, offset: Int! = 0, limit: Int! = 20): UserPage!
+  roles: [Role!]!
+  role(id: UUID!): Role!
+
+  """Permissions that can be given to roles"""
+  permissions(search: String = null, offset: Int! = 0, limit: Int! = 100): PermissionPage!
+  permission(id: UUID!): Permission!
+}
+
+input RazorpayVerifyInput {
+  razorpayPaymentId: String!
+  razorpaySignature: String!
+  razorpayOrderId: String = null
+  razorpaySubscriptionId: String = null
+}
+
+input RefreshTokenInput {
+  refreshToken: String!
+}
+
+type Refund {
+  id: UUID!
+  paymentId: UUID!
+  provider: PaymentProvider!
+  providerRefundId: String
+  amount: Decimal!
+  currency: String!
+  reason: String
+  status: RefundStatus!
+  failureReason: String
+  creditNoteId: UUID
+  initiatedById: UUID
+  processedAt: DateTime
+  createdAt: DateTime!
+}
+
+input RefundInput {
+  """Omit for a full refund of what's left"""
+  amount: Decimal = null
+  reason: String = null
+}
+
+type RefundPage {
+  items: [Refund!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+input RegenerateInput {
+  modelId: UUID = null
+  temperature: Float = null
+  useDocuments: Boolean = null
+  documentIds: [UUID!] = null
+  documentMode: String! = "qa"
+  clientRequestId: String = null
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+  fullName: String = null
+}
+
+"""
+What's left now (used plus held by replies in progress); null: no limit
+"""
+type RemainingLimits {
+  messagesLeftToday: Int
+  tokensLeftToday: Int
+  tokensLeftThisPeriod: Int
+  costLeftThisPeriod: Decimal
+  requestsPerMinute: Int!
+  resetsAt: DateTime!
+  periodResetsAt: DateTime!
+}
+
+input RenewalCheckoutInput {
+  provider: PaymentProvider!
+  autoRenew: Boolean! = false
+}
+
+input ResetPasswordInput {
+  token: String!
+  newPassword: String!
+}
+
+type Revenue {
+  currency: String!
+
+  """Successful payments in the period"""
+  gross: Decimal!
+
+  """Refunds processed in the period"""
+  refunded: Decimal!
+  net: Decimal!
+  payments: Int!
+}
+
+type Role {
+  id: UUID!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  permissions: [Permission!]!
+}
+
+type RoleSummary {
+  id: UUID!
+  name: String!
+  description: String
+}
+
+input SendMessageInput {
+  modelId: UUID = null
+  temperature: Float = null
+  useDocuments: Boolean = null
+  documentIds: [UUID!] = null
+  documentMode: String! = "qa"
+  clientRequestId: String = null
+  content: String!
+  parentMessageId: UUID = null
+}
+
+input SendNotificationInput {
+  title: String!
+  body: String = null
+  type: String! = "announcement"
+  data: JSON = null
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+type SourceRef {
+  index: Int!
+  chunkId: UUID!
+  documentId: UUID!
+  fileName: String!
+  score: Float!
+  pageStart: Int
+  pageEnd: Int
+  snippet: String
+}
+
+type SourcesEvent {
+  sources: [SourceRef!]!
+}
+
+type Subscription {
+  """Send a message and stream the reply"""
+  sendMessage(conversationId: UUID!, input: SendMessageInput!): ChatEvent!
+
+  """Edit one of your messages: a new branch with a new reply"""
+  editMessage(conversationId: UUID!, messageId: UUID!, input: EditMessageInput!): ChatEvent!
+
+  """Another reply to the same question; the old one stays as a sibling"""
+  regenerateReply(conversationId: UUID!, messageId: UUID!, input: RegenerateInput = null): ChatEvent!
+
+  """
+  Ask about documents and stream the reply: SourcesEvent (citations with file names and pages) first, then the text. Uses the conversation's attached documents, or documentIds, or all your documents.
+  """
+  documentChat(conversationId: UUID!, input: DocumentMessageInput!): ChatEvent!
+
+  """Processing progress of one of your documents, until it's finished"""
+  documentProgress(documentId: UUID!): DocumentProgress!
+
+  """
+  Your new notifications as they arrive. Pass `since` (the newest createdAt you have) after a reconnect to receive the ones you missed. Completes when the connection's access token expires; reconnect with a fresh token.
+  """
+  notificationReceived(since: DateTime = null): Notification!
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+type TitleEvent {
+  conversationId: UUID!
+  title: String!
+}
+
+type TokenPair {
+  accessToken: String!
+  refreshToken: String!
+  tokenType: String!
+  expiresIn: Int!
+}
+
+type TokenUsage {
+  inputTokens: Int!
+  outputTokens: Int!
+}
+
+scalar UUID
+
+"""
+Only the fields you send are changed; send null to clear modelId or systemPrompt
+"""
+input UpdateConversationInput {
+  title: String
+  modelId: UUID
+  systemPrompt: String
+}
+
+input UpdateLLMModelInput {
+  displayName: String
+  contextWindow: Int
+  maxOutputTokens: Int
+  inputPricePerMillion: Decimal
+  outputPricePerMillion: Decimal
+  supportsVision: Boolean
+  supportsTools: Boolean
+  supportsTemperature: Boolean
+  defaultTemperature: Decimal
+  settings: JSON
+  isActive: Boolean
+}
+
+input UpdateLLMProviderInput {
+  displayName: String
+  isActive: Boolean
+}
+
+input UpdatePermissionInput {
+  name: String = null
+  description: String = null
+}
+
+input UpdatePlanInput {
+  name: String
+  description: String
+  price: Decimal
+  currency: String
+  billingInterval: BillingInterval
+  dailyMessageLimit: Int
+  dailyTokenLimit: Int
+  monthlyTokenLimit: Int
+  monthlyCostLimit: Decimal
+  features: JSON
+  modelIds: [UUID!]
+  providerNames: [String!]
+  sortOrder: Int
+}
+
+input UpdateProfileInput {
+  fullName: String = null
+}
+
+input UpdateRoleInput {
+  name: String = null
+  description: String = null
+}
+
+input UpdateUserInput {
+  fullName: String = null
+  role: String = null
+  isActive: Boolean = null
+  isVerified: Boolean = null
+}
+
+"""Represents a file upload."""
+scalar Upload
+
+"""
+Upload the file here, then call completeDocumentUpload: send the file as the body of a PUT with `headers` and your Authorization header. Expires at expiresAt.
+"""
+type UploadTarget {
+  documentId: UUID!
+  method: String!
+  url: String!
+  fields: JSON!
+  headers: JSON!
+  maxBytes: Int!
+  expiresAt: DateTime!
+}
+
+type UsageStats {
+  since: DateTime!
+  activeUsers: Int!
+  messages: Int!
+  inputTokens: Int!
+  outputTokens: Int!
+  cost: Decimal!
+  averageCostPerMessage: Decimal
+  byModel: [ModelUsageType!]!
+  topUsers: [UserUsageType!]!
+}
+
+type UsageSummary {
+  planCode: String!
+  planName: String!
+  subscriptionEndsAt: DateTime
+  dailyMessageLimit: Int
+  messagesToday: Int!
+  dailyTokenLimit: Int
+  tokensToday: Int!
+  monthlyTokenLimit: Int
+  tokensThisPeriod: Int!
+  costToday: Decimal!
+  monthlyCostLimit: Decimal
+  costThisPeriod: Decimal!
+  periodStart: Date!
+  timezone: String!
+  resetsAt: DateTime!
+}
+
+type User {
+  role: RoleSummary
+  id: UUID!
+  email: String!
+  fullName: String
+  isActive: Boolean!
+  isVerified: Boolean!
+  roleId: UUID
+  lastLoginAt: DateTime
+  createdAt: DateTime!
+  avatarUrl: String
+}
+
+input UserFilter {
+  """Matches email or name"""
+  search: String = null
+  isActive: Boolean = null
+  isVerified: Boolean = null
+  role: String = null
+}
+
+type UserPage {
+  items: [User!]!
+  total: Int!
+  offset: Int!
+  limit: Int!
+  hasMore: Boolean!
+}
+
+input UserSort {
+  field: UserSortField! = CREATED_AT
+  direction: SortDirection! = DESC
+}
+
+enum UserSortField {
+  CREATED_AT
+  EMAIL
+  FULL_NAME
+  LAST_LOGIN_AT
+}
+
+type UserUsageType {
+  userId: UUID!
+  email: String!
+  messages: Int!
+  tokens: Int!
+  cost: Decimal!
+}
