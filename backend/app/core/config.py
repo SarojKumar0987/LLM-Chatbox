@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     METRICS_TOKEN: str = ""
 
     LOG_LEVEL: str = "INFO"
-    LOG_JSON: bool = True
+    LOG_JSON: bool = False  # True: one JSON object per line, for log shippers
     API_LOG_TO_DB: bool = False
     API_LOG_RETENTION_DAYS: int = 30
 

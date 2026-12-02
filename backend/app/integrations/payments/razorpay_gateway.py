@@ -35,6 +35,12 @@ _PERIODS = {BillingInterval.MONTH: "monthly", BillingInterval.YEAR: "yearly"}
 _REFUND_STATES = {"processed": RefundState.PROCESSED, "failed": RefundState.FAILED}
 
 
+def _note(entity: dict[str, Any], key: str) -> str | None:
+    # Razorpay sends empty notes as a list, filled ones as an object.
+    notes = entity.get("notes")
+    return notes.get(key) if isinstance(notes, dict) else None
+
+
 class RazorpayGateway(BasePaymentGateway):
     """Razorpay via the official SDK: Orders for one-time payments (UPI, cards, net banking),
     Subscriptions for mandates (UPI Autopay, card and e-mandates)."""
@@ -268,6 +274,7 @@ class RazorpayGateway(BasePaymentGateway):
                 if event_type == "refund.processed"
                 else EventKind.REFUND_FAILED,
                 provider_refund_id=refund.get("id"),
+                refund_reference=_note(refund, "refund_id"),
                 provider_payment_id=refund.get("payment_id"),
                 amount_minor=refund.get("amount"),
                 currency=refund.get("currency"),

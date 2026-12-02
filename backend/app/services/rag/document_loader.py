@@ -13,7 +13,6 @@ import io
 import zipfile
 from dataclasses import dataclass, field
 from typing import Any
-from xml.etree import ElementTree
 
 from app.core.config import settings
 from app.core.logger import get_logger
@@ -169,7 +168,6 @@ def _load_docx(data: bytes) -> LoadedDocument:
     """With python-docx: body order kept (paragraphs and tables), headings as Markdown
     (so the splitter follows sections), page breaks counted for page numbers."""
     from docx import Document as WordDocument
-    from docx.opc.exceptions import PackageNotFoundError
     from docx.table import Table
     from docx.text.paragraph import Paragraph
 
@@ -181,16 +179,6 @@ def _load_docx(data: bytes) -> LoadedDocument:
         document = WordDocument(io.BytesIO(data))
     except DocumentLoadError:
         raise
-    except (
-        zipfile.BadZipFile,
-        KeyError,
-        ValueError,
-        PackageNotFoundError,
-        ElementTree.ParseError,
-    ) as exc:
-        raise DocumentLoadError(
-            "corrupted", "The DOCX file is damaged and can't be read"
-        ) from exc
     except Exception as exc:
         raise DocumentLoadError(
             "corrupted", "The DOCX file is damaged and can't be read"

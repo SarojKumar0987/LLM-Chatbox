@@ -130,6 +130,13 @@ class InternalServerException(AppException):
     default_message = msg.INTERNAL_ERROR
 
 
+def require[T](value: T | None) -> T:
+    """Narrow a value an invariant guarantees; unlike assert, survives python -O."""
+    if value is None:
+        raise InternalServerException()
+    return value
+
+
 class BadGatewayException(AppException):
     status_code = status.HTTP_502_BAD_GATEWAY
     code = "BAD_GATEWAY"

@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
@@ -64,12 +65,14 @@ class GeminiProvider(BaseProvider):
                     finish_reason = str(chunk.candidates[0].finish_reason.name)
                 if chunk.usage_metadata:
                     input_tokens = chunk.usage_metadata.prompt_token_count or 0
-                    output_tokens = chunk.usage_metadata.candidates_token_count or 0
+                    output_tokens = (
+                        chunk.usage_metadata.candidates_token_count or 0
+                    ) + (chunk.usage_metadata.thoughts_token_count or 0)
         except errors.APIError as exc:
             if exc.code == 429:
                 raise RateLimitException(retry_after=30) from exc
             raise BadGatewayException(f"Gemini API error ({exc.code})") from exc
-        except TimeoutError as exc:
+        except (TimeoutError, httpx.TimeoutException) as exc:
             raise GatewayTimeoutException("The Gemini API timed out") from exc
 
         yield StreamEnd(

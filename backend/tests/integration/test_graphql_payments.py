@@ -8,6 +8,7 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import func, select
 
+from app.integrations.payments.razorpay_gateway import RazorpayGateway
 from app.models import (
     Invoice,
     Notification,
@@ -609,6 +610,47 @@ async def test_failed_gateway_refund_is_recorded(client, ctx):
     assert failed.status.value == "failed" and paid.status.value == "success"
 
 
+async def test_refund_webhook_racing_the_admin_refund_is_matched_not_duplicated(
+    client, ctx, monkeypatch
+):
+    await register_and_login(client)
+    payment_id = await _paid_payment_id(ctx, await subscribe(ctx, EMAIL, "monthly"))
+    admin = await make_admin(client, ctx)
+    original = RazorpayGateway.refund
+    delivered: list[int] = []
+
+    async def refund_then_webhook(self, provider_payment_id, amount, reference, notes):
+        result = await original(self, provider_payment_id, amount, reference, notes)
+        response = await webhook(
+            client,
+            ctx,
+            "refund.processed",
+            refund={
+                "id": result.refund_id,
+                "payment_id": provider_payment_id,
+                "amount": amount,
+                "currency": "INR",
+                "notes": notes,
+            },
+        )
+        delivered.append(response.status_code)
+        return result
+
+    monkeypatch.setattr(RazorpayGateway, "refund", refund_then_webhook)
+    created = (
+        await refund(client, admin, payment_id, amount="100.00", reason="Race")
+    ).ok()["refundPayment"]
+
+    assert delivered == [200]
+    assert (created["status"], created["amount"]) == ("PROCESSED", "100.00")
+    async with ctx.session_factory() as session:
+        refunds = (await session.execute(select(Refund))).scalars().all()
+        paid = await session.get(Payment, payment_id)
+    assert len(refunds) == 1 and refunds[0].provider_refund_id
+    assert refunds[0].reason == "Race"
+    assert paid.amount_refunded == Decimal("100.00")
+
+
 async def test_reconciliation_settles_lost_payments_and_expires_unpaid_ones(
     client, ctx
 ):
@@ -628,6 +670,30 @@ async def test_reconciliation_settles_lost_payments_and_expires_unpaid_ones(
         unpaid = await session.get(Payment, unpaid_id)
         second = await user_by_email(session, "second@example.com")
     assert unpaid.status.value == "cancelled" and second is not None
+
+
+async def test_first_mandate_charge_arriving_after_expiry_still_activates(client, ctx):
+    headers = await register_and_login(client)
+    body = (await checkout(client, headers, auto_renew=True)).ok()["checkout"]
+    sub_id = body["orderId"]
+    async with ctx.session_factory() as session:
+        counts = await payment_service(session, ctx).reconcile(
+            datetime.now(UTC) + timedelta(hours=1)
+        )
+    assert counts["expired"] == 1
+    assert await current_plan(client, headers) == "free"
+
+    first = ctx.razorpay.pay(sub_id)
+    charged = await webhook(
+        client,
+        ctx,
+        "subscription.charged",
+        subscription={"id": sub_id},
+        payment=ctx.razorpay.payments[first],
+    )
+    assert charged.json()["message"] == "first_charge"
+    assert (await payment(client, headers, body["paymentId"]))["status"] == "SUCCESS"
+    assert await current_plan(client, headers) == "monthly"
 
 
 async def test_billing_profile_is_used_on_invoices(client, ctx):

@@ -1,10 +1,3 @@
-"""FastAPI application: the GraphQL API at /graphql, plus /health, payment webhooks and invoice
-PDF downloads as plain HTTP.
-
-Run locally (from backend/, venv active):
-    python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-"""
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -13,6 +6,7 @@ from app.api.router import api_router
 from app.api.routes import health_routes
 from app.core.config import settings
 from app.core.lifespan import lifespan
+from app.core.logger import setup_logging
 from app.graphql.router import build_router
 from app.middleware import (
     RateLimitMiddleware,
@@ -61,4 +55,19 @@ def create_app() -> FastAPI:
     return app
 
 
+setup_logging(settings.LOG_LEVEL, settings.LOG_JSON)
 app = create_app()
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    from app.core.logger import uvicorn_log_config
+
+    uvicorn.run(
+        "app.main:app",
+        host="127.0.0.1",
+        port=8000,
+        reload=settings.APP_ENV == "development",
+        log_config=uvicorn_log_config(settings.LOG_LEVEL, settings.LOG_JSON),
+    )

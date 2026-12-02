@@ -74,6 +74,7 @@ from app.responses.exceptions import (
     ConflictException,
     InvalidStatusTransitionException,
     NotFoundException,
+    require,
 )
 from app.services.billing_tax import compute_tax
 from app.services.email_service import Email, EmailService
@@ -513,9 +514,8 @@ class PaymentService:
             raise NotFoundException("Payment not found")
         user_id = owner.user_id
         await self.subscription_repo.lock_user(user_id)
-        payment = await self.payments.get_locked(attempt.payment_id)
+        payment = require(await self.payments.get_locked(attempt.payment_id))
         await self.session.refresh(attempt)
-        assert payment is not None
         now = datetime.now(UTC)
 
         if charge.state == ChargeState.PAID:
@@ -582,10 +582,9 @@ class PaymentService:
     async def _after_success(
         self, payment: Payment, now: datetime, *, recurring_id: str | None
     ) -> None:
-        user = await self.session.get(User, payment.user_id)
-        assert user is not None and payment.subscription_id is not None
+        user = require(await self.session.get(User, payment.user_id))
         subscription = await self.subscriptions.activate_for_payment(
-            payment.subscription_id,
+            require(payment.subscription_id),
             payment.user_id,
             now,
             provider=payment.provider,
@@ -795,7 +794,9 @@ class PaymentService:
         ):
             return "duplicate"
         first = await self.attempts.get_by_order(provider, sub_id)
-        if first is not None and first.status == PaymentAttemptStatus.CREATED:
+        # Not yet succeeded covers an attempt reconcile expired while the first
+        # charge's webhook was late: the user was charged, so settle it.
+        if first is not None and first.status != PaymentAttemptStatus.SUCCEEDED:
             await self._settle(first.id, _charge_from(event, first))
             return "first_charge"
 
@@ -910,8 +911,7 @@ class PaymentService:
                         "This Idempotency-Key was used for another payment"
                     )
                 return existing
-        payment = await self.payments.get_locked(payment_id)
-        assert payment is not None
+        payment = require(await self.payments.get_locked(payment_id))
         if payment.status not in (P.SUCCESS, P.PARTIALLY_REFUNDED):
             raise ConflictException(
                 f"A {payment.status.value} payment can't be refunded"
@@ -986,8 +986,7 @@ class PaymentService:
         return refund
 
     async def _locked_refund(self, refund_id: uuid.UUID) -> Refund:
-        refund = await self.refunds.get(refund_id)
-        assert refund is not None
+        refund = require(await self.refunds.get(refund_id))
         await self.session.refresh(refund, with_for_update=True)
         return refund
 
@@ -995,15 +994,13 @@ class PaymentService:
         if refund.status == RefundStatus.PROCESSED:
             return
         now = datetime.now(UTC)
-        payment = await self.payments.get_locked(refund.payment_id)
-        assert payment is not None
+        payment = require(await self.payments.get_locked(refund.payment_id))
         refund.status = RefundStatus.PROCESSED
         refund.processed_at = now
         payment.amount_refunded = payment.amount_refunded + refund.amount
         full = payment.amount_refunded >= payment.amount
         payment_transition(payment, P.REFUNDED if full else P.PARTIALLY_REFUNDED)
-        user = await self.session.get(User, payment.user_id)
-        assert user is not None
+        user = require(await self.session.get(User, payment.user_id))
         credit_note = await self.invoices.issue_credit_note(refund, payment, user)
         refund.credit_note_id = credit_note.id
         revoke = (
@@ -1050,6 +1047,8 @@ class PaymentService:
             provider, event.provider_refund_id or ""
         )
         if refund is None:
+            refund = await self._own_refund(provider, event)
+        if refund is None:
             payment = (
                 await self.payments.get_by_provider_payment(
                     provider, event.provider_payment_id
@@ -1079,6 +1078,8 @@ class PaymentService:
             payment_owner = (await self.payments.get(refund.payment_id)).user_id  # type: ignore[union-attr]
             await self.subscription_repo.lock_user(payment_owner)
             await self.session.refresh(refund, with_for_update=True)
+            if refund.provider_refund_id is None:
+                refund.provider_refund_id = event.provider_refund_id
         if event.kind == EventKind.REFUND_PROCESSED:
             await self._refund_processed(refund)
         elif refund.status == RefundStatus.PENDING:
@@ -1086,6 +1087,20 @@ class PaymentService:
             refund.failure_reason = "The gateway reported the refund failed"
         await self.session.commit()
         return event.kind.value
+
+    async def _own_refund(
+        self, provider: PaymentProvider, event: WebhookEvent
+    ) -> Refund | None:
+        """A refund we started whose gateway id isn't stored yet (the webhook beat
+        create_refund back from the gateway): matched by the id we sent in its notes."""
+        try:
+            refund_id = uuid.UUID(event.refund_reference or "")
+        except ValueError:
+            return None
+        refund = await self.refunds.get(refund_id)
+        if refund is None or refund.provider != provider:
+            return None
+        return refund
 
     async def list_refunds(self, payment_id: uuid.UUID | None, offset: int, limit: int):
         return await self.refunds.search(
@@ -1125,7 +1140,11 @@ class PaymentService:
                 else:
                     counts["pending"] += 1
                 continue
-            if attempt.recurring and charge.state == ChargeState.PAID:
+            if (
+                attempt.recurring
+                and charge.state == ChargeState.PAID
+                and not charge.provider_subscription_id
+            ):
                 charge = GatewayCharge(
                     **{
                         **charge.__dict__,

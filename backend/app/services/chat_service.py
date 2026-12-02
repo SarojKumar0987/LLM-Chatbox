@@ -604,36 +604,6 @@ async def stream_reply(
     session_factory: async_sessionmaker[AsyncSession],
     control: GenerationControl | None = None,
 ) -> AsyncGenerator[ReplyEvent]:
-    yield ReplyEvent(
-        "message_start",
-        {
-            "conversation_id": prepared.conversation_id,
-            "user_message_id": prepared.user_message_id,
-            "assistant_message_id": prepared.assistant_message_id,
-            "model": prepared.model.name,
-            "context": {"dropped_messages": prepared.dropped_messages},
-        },
-    )
-    if prepared.sources:
-        yield ReplyEvent(
-            "sources",
-            {
-                "sources": [
-                    {
-                        "index": i,
-                        "chunk_id": s.chunk_id,
-                        "document_id": s.document_id,
-                        "file_name": s.file_name,
-                        "score": round(s.score, 4),
-                        "page_start": s.page_start,
-                        "page_end": s.page_end,
-                        "snippet": truncate(s.content, SNIPPET_CHARS),
-                    }
-                    for i, s in enumerate(prepared.sources, start=1)
-                ]
-            },
-        )
-
     parts: list[str] = []
     end: StreamEnd | None = None
     error: AppException | None = None
@@ -642,6 +612,35 @@ async def stream_reply(
     started = time.monotonic()
     llm_started = time.perf_counter()
     try:
+        yield ReplyEvent(
+            "message_start",
+            {
+                "conversation_id": prepared.conversation_id,
+                "user_message_id": prepared.user_message_id,
+                "assistant_message_id": prepared.assistant_message_id,
+                "model": prepared.model.name,
+                "context": {"dropped_messages": prepared.dropped_messages},
+            },
+        )
+        if prepared.sources:
+            yield ReplyEvent(
+                "sources",
+                {
+                    "sources": [
+                        {
+                            "index": i,
+                            "chunk_id": s.chunk_id,
+                            "document_id": s.document_id,
+                            "file_name": s.file_name,
+                            "score": round(s.score, 4),
+                            "page_start": s.page_start,
+                            "page_end": s.page_end,
+                            "snippet": truncate(s.content, SNIPPET_CHARS),
+                        }
+                        for i, s in enumerate(prepared.sources, start=1)
+                    ]
+                },
+            )
         provider = llm_factory.get(prepared.model.provider)
         async for event in provider.stream(prepared.request):
             if isinstance(event, TextDelta):
@@ -704,6 +703,20 @@ async def stream_reply(
             yield ReplyEvent(
                 "title", {"conversation_id": prepared.conversation_id, "title": title}
             )
+
+
+async def abandon_reply(
+    prepared: PreparedReply,
+    session_factory: async_sessionmaker[AsyncSession],
+    control: GenerationControl | None = None,
+) -> None:
+    """Close out a prepared reply whose stream never started (the client left
+    first): saved as cancelled, so the message isn't left streaming and the usage
+    hold is released."""
+    with anyio.CancelScope(shield=True):
+        await _save_reply(prepared, _Outcome("", None, None, True, 0), session_factory)
+        if control is not None:
+            await control.clear(prepared.assistant_message_id)
 
 
 def _usage_for(prepared: PreparedReply, outcome: _Outcome) -> tuple[int, int] | None:

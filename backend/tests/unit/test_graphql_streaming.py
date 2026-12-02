@@ -11,7 +11,13 @@ from app.graphql.types.chat_types import (
 from app.integrations.llm.base import ChatMessage, ChatRequest
 from app.integrations.llm.factory import LLMProviderFactory
 from app.responses.exceptions import BadGatewayException
-from app.services.chat_service import ModelInfo, PreparedReply, ReplyEvent, stream_reply
+from app.services.chat_service import (
+    ModelInfo,
+    PreparedReply,
+    ReplyEvent,
+    abandon_reply,
+    stream_reply,
+)
 from app.services.generation_control import GenerationControl, stop_key
 from tests.fakes import FakeProvider, FakeRedis
 
@@ -130,3 +136,32 @@ async def test_closing_the_stream_early_still_saves_the_partial_reply():
             break
     await stream.aclose()
     assert saved == ["save attempted"]
+
+
+class _RecordingSessions:
+    def __init__(self) -> None:
+        self.saves = 0
+
+    def __call__(self):
+        self.saves += 1
+        raise RuntimeError("no database in unit tests")
+
+
+async def test_closing_the_stream_at_message_start_still_saves_the_reply():
+    sessions = _RecordingSessions()
+    stream = stream_reply(_prepared(), _factory(FakeProvider("a b c")), sessions)
+    first = await anext(stream)
+    assert first.kind == "message_start"
+    await stream.aclose()
+    assert sessions.saves == 1
+
+
+async def test_abandoned_reply_is_saved_and_stop_flag_cleared():
+    redis = FakeRedis()
+    control = GenerationControl(redis)
+    prepared = _prepared()
+    await control.request_stop(prepared.assistant_message_id)
+    sessions = _RecordingSessions()
+    await abandon_reply(prepared, sessions, control)
+    assert sessions.saves == 1
+    assert await redis.get(stop_key(prepared.assistant_message_id)) is None

@@ -33,7 +33,12 @@ from app.graphql.types.chat_types import (
     TokenUsage,
 )
 from app.models import User
-from app.services.chat_service import PreparedReply, ReplyEvent, stream_reply
+from app.services.chat_service import (
+    PreparedReply,
+    ReplyEvent,
+    abandon_reply,
+    stream_reply,
+)
 from app.services.container import ServiceContainer
 
 Prepare = Callable[[ServiceContainer, User], Awaitable[PreparedReply]]
@@ -76,16 +81,28 @@ def to_chat_event(event: ReplyEvent) -> ChatEvent:
 
 async def _stream(info: GQLInfo, prepare: Prepare) -> AsyncGenerator[ChatEvent]:
     user = await info.context.require_user()
-    async with info.context.isolated_services() as services:
-        prepared = await prepare(services, user)
     infra = info.context.infra
-    async with aclosing(
-        stream_reply(
-            prepared, infra.llm_factory, infra.session_factory, infra.generation_control
-        )
-    ) as events:
-        async for event in events:
-            yield to_chat_event(event)
+    prepared: PreparedReply | None = None
+    started = False
+    try:
+        async with info.context.isolated_services() as services:
+            prepared = await prepare(services, user)
+        async with aclosing(
+            stream_reply(
+                prepared,
+                infra.llm_factory,
+                infra.session_factory,
+                infra.generation_control,
+            )
+        ) as events:
+            async for event in events:
+                started = True
+                yield to_chat_event(event)
+    finally:
+        if prepared is not None and not started:
+            await abandon_reply(
+                prepared, infra.session_factory, infra.generation_control
+            )
 
 
 @strawberry.type
@@ -104,8 +121,9 @@ class ChatSubscription:
                 user, conversation_id, data, data.client_request_id
             )
 
-        async for event in _stream(info, prepare):
-            yield event
+        async with aclosing(_stream(info, prepare)) as events:
+            async for event in events:
+                yield event
 
     @strawberry.subscription(
         extensions=[plan_limited()],
@@ -125,8 +143,9 @@ class ChatSubscription:
                 user, conversation_id, message_id, data, data.client_request_id
             )
 
-        async for event in _stream(info, prepare):
-            yield event
+        async with aclosing(_stream(info, prepare)) as events:
+            async for event in events:
+                yield event
 
     @strawberry.subscription(
         extensions=[plan_limited()],
@@ -150,8 +169,9 @@ class ChatSubscription:
                 user, conversation_id, message_id, data, data.client_request_id
             )
 
-        async for event in _stream(info, prepare):
-            yield event
+        async with aclosing(_stream(info, prepare)) as events:
+            async for event in events:
+                yield event
 
     @strawberry.subscription(
         extensions=[plan_limited()],
@@ -169,5 +189,6 @@ class ChatSubscription:
                 user, conversation_id, data, data.client_request_id
             )
 
-        async for event in _stream(info, prepare):
-            yield event
+        async with aclosing(_stream(info, prepare)) as events:
+            async for event in events:
+                yield event

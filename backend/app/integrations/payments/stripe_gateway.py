@@ -258,6 +258,7 @@ class StripeGateway(BasePaymentGateway):
                 if state == RefundState.PROCESSED
                 else EventKind.REFUND_FAILED,
                 provider_refund_id=obj.get("id"),
+                refund_reference=(obj.get("metadata") or {}).get("refund_id"),
                 provider_payment_id=_id(obj.get("payment_intent")),
                 amount_minor=obj.get("amount"),
                 currency=(obj.get("currency") or "").upper(),

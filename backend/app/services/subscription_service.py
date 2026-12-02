@@ -36,6 +36,7 @@ from app.responses.exceptions import (
     InvalidStatusTransitionException,
     NotFoundException,
     ServiceUnavailableException,
+    require,
 )
 from app.services.misc_service import AuditService, NotificationService
 
@@ -413,8 +414,7 @@ class SubscriptionService:
                 "This subscription renews through a gateway mandate; turn auto-renew "
                 "off first so the gateway's charge date matches"
             )
-        assert current.current_period_end is not None
-        old_end = current.current_period_end
+        old_end = require(current.current_period_end)
         current.current_period_end = old_end + timedelta(days=days)
         await self.audit.log(
             actor.id,

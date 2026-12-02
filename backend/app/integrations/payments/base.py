@@ -142,6 +142,8 @@ class WebhookEvent:
     provider_payment_id: str | None = None
     provider_subscription_id: str | None = None
     provider_refund_id: str | None = None
+    # Our Refund id, echoed back from the refund's metadata/notes
+    refund_reference: str | None = None
     amount_minor: int | None = None
     currency: str | None = None
     method: str | None = None

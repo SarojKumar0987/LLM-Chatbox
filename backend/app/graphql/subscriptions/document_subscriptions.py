@@ -1,5 +1,6 @@
 """documentProgress: a document's processing status, pushed whenever it changes, until it
-finishes (READY, FAILED, QUARANTINED or deleted). Ownership is checked before the first
+finishes (READY, FAILED, QUARANTINED or deleted) or the access token expires. Stops if the
+account is deactivated. Ownership is checked before the first
 event; each poll uses its own short-lived session, so nothing is held open."""
 
 import asyncio
@@ -10,10 +11,13 @@ from collections.abc import AsyncGenerator
 import strawberry
 
 from app.core.config import settings
+from app.core.security import decode_access_token
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated
 from app.graphql.types.document_type import DocumentProgressType
 from app.models.enums import DocumentStage, DocumentStatus
+from app.responses import messages as msg
+from app.responses.exceptions import UnauthorizedException
 from app.schemas.document_schema import DocumentProgressOut
 from app.utils.datetime_utils import utcnow
 
@@ -30,11 +34,16 @@ class DocumentSubscription:
         self, info: GQLInfo, document_id: uuid.UUID
     ) -> AsyncGenerator[DocumentProgressType]:
         user = await info.context.require_user()
+        token = info.context.token
+        expires_at = float(decode_access_token(token)["exp"]) if token else time.time()
         last: tuple | None = None
         deadline = time.monotonic() + MAX_SECONDS
         first = True
-        while time.monotonic() < deadline:
+        while time.monotonic() < deadline and time.time() < expires_at:
             async with info.context.isolated_services() as services:
+                account = await services.auth.users.get(user.id)
+                if account is None or not account.is_active:
+                    raise UnauthorizedException(msg.ACCOUNT_UNAVAILABLE)
                 document = await services.documents.documents.get(document_id)
             if document is None or document.user_id != user.id:
                 if first:

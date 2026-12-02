@@ -104,7 +104,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 python -m alembic current
 # For a new or behind local database, run: python -m alembic upgrade head
 python scripts/generate_jwt_keys.py  # first run only
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python -m app.main  # uvicorn on 127.0.0.1:8000, auto-reload in development
 ```
 
 Open http://127.0.0.1:8000/graphql for GraphiQL. RS256 requires both PEM files at startup. The key generator preserves existing keys. After upgrading from HS256, sign in again and reinitialize pending local upload links. JWT key changes require a server restart. For a new database, run `python -m app.seeders.run` once after upgrading.

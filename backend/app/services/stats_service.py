@@ -17,7 +17,7 @@ from app.repositories.daily_usage_repository import (
     UserUsage,
 )
 from app.repositories.token_usage_repository import ModelUsage, TokenUsageRepository
-from app.responses.exceptions import BadRequestException
+from app.responses.exceptions import BadRequestException, require
 from app.schemas.admin_schema import DashboardStats
 from app.services.cache_service import CacheService, counters
 from app.utils.datetime_utils import usage_day
@@ -88,7 +88,7 @@ class StatsService:
     ) -> DashboardStats:
         """Platform figures for [since, until) (default: the last 30 days), cached
         briefly so a busy admin panel doesn't rerun the aggregates on every refresh."""
-        assert self.analytics is not None
+        analytics = require(self.analytics)
         now = datetime.now(UTC)
         until = (until or now).astimezone(UTC)
         until = min(until, now)
@@ -100,7 +100,6 @@ class StatsService:
             raise BadRequestException(
                 f"The period can be at most {MAX_DASHBOARD_DAYS} days"
             )
-        analytics = self.analytics
 
         async def load() -> dict:
             usage, providers = await analytics.usage(since, until)

@@ -55,6 +55,12 @@ async def read_upload(file: Upload, max_bytes: int) -> bytes:
     return data
 
 
+async def close_uploads(files: list[Upload]) -> None:
+    """Multipart files are spooled to temp files; close them however the request ends."""
+    for file in files:
+        await cast("UploadFile", file).close()
+
+
 @strawberry.type
 class DocumentAnswer:
     """A complete document-chat reply (sendDocumentMessage); the documentChat
@@ -106,8 +112,11 @@ class DocumentMutation:
         description="Upload through the API (multipart). PDF, DOCX, TXT, CSV or Markdown.",
     )
     async def upload_document(self, info: GQLInfo, file: Upload) -> DocumentType:
-        user = await info.context.require_user()
-        data = await read_upload(file, settings.MAX_UPLOAD_MB * 1024 * 1024)
+        try:
+            user = await info.context.require_user()
+            data = await read_upload(file, settings.MAX_UPLOAD_MB * 1024 * 1024)
+        finally:
+            await close_uploads([file])
         document = await (await info.context.services()).documents.upload_bytes(
             user,
             getattr(file, "filename", None) or "document",
@@ -124,30 +133,34 @@ class DocumentMutation:
     async def upload_documents(
         self, info: GQLInfo, files: list[Upload]
     ) -> list[DocumentType]:
-        if not 1 <= len(files) <= MAX_FILES_PER_REQUEST:
-            raise ValidationException(
-                f"Send 1 to {MAX_FILES_PER_REQUEST} files",
-                [
-                    {
-                        "field": "files",
-                        "message": "Too many files",
-                        "type": "value_error",
-                    }
-                ],
-            )
-        user = await info.context.require_user()
-        services = await info.context.services()
-        documents = []
-        for file in files:
-            data = await read_upload(file, settings.MAX_UPLOAD_MB * 1024 * 1024)
-            documents.append(
-                await services.documents.upload_bytes(
-                    user,
-                    getattr(file, "filename", None) or "document",
-                    getattr(file, "content_type", None),
-                    data,
+        try:
+            if not 1 <= len(files) <= MAX_FILES_PER_REQUEST:
+                raise ValidationException(
+                    f"Send 1 to {MAX_FILES_PER_REQUEST} files",
+                    [
+                        {
+                            "field": "files",
+                            "message": "Too many files",
+                            "type": "value_error",
+                        }
+                    ],
                 )
-            )
+            user = await info.context.require_user()
+            services = await info.context.services()
+            documents = []
+            for file in files:
+                data = await read_upload(file, settings.MAX_UPLOAD_MB * 1024 * 1024)
+                await cast("UploadFile", file).close()
+                documents.append(
+                    await services.documents.upload_bytes(
+                        user,
+                        getattr(file, "filename", None) or "document",
+                        getattr(file, "content_type", None),
+                        data,
+                    )
+                )
+        finally:
+            await close_uploads(files)
         return convert_all(DocumentType, documents)
 
     @strawberry.mutation(

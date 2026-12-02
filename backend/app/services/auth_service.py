@@ -262,14 +262,13 @@ class AuthService:
         return user
 
     async def reset_password(self, token: str, new_password: str) -> None:
-        stored = await self.reset_tokens.get_valid_by_hash(hash_token(token))
-        if stored is None:
-            raise UnauthorizedException("Reset link is invalid or has expired")
-        user = await self.users.get(stored.user_id)
+        user_id = await self.reset_tokens.consume(hash_token(token))
+        user = await self.users.get(user_id) if user_id is not None else None
         if user is None:
+            await self.session.rollback()
             raise UnauthorizedException("Reset link is invalid or has expired")
         user.password_hash = await hash_password_async(new_password)
-        stored.used_at = datetime.now(UTC)
+        await self.reset_tokens.invalidate_for_user(user.id)
         await self.refresh_tokens.revoke_all_for_user(user.id)
         await self.session.commit()
 
@@ -279,6 +278,7 @@ class AuthService:
         if not await verify_password_async(current_password, user.password_hash):
             raise UnauthorizedException("Current password is incorrect")
         user.password_hash = await hash_password_async(new_password)
+        await self.reset_tokens.invalidate_for_user(user.id)
         await self.refresh_tokens.revoke_all_for_user(user.id)
         await self.session.commit()
 

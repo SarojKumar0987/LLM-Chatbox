@@ -14,6 +14,7 @@ from app.responses.exceptions import (
     ConflictException,
     ForbiddenException,
     NotFoundException,
+    require,
 )
 from app.schemas.user_schema import AdminUserUpdate, UserMe, UserOut, UserUpdate
 from app.services.misc_service import AuditService
@@ -120,8 +121,7 @@ class UserService:
         return target_is_super
 
     async def _keep_a_super_admin(self, target: User) -> None:
-        assert target.role_id is not None
-        active = await self.users.lock_active_with_role(target.role_id)
+        active = await self.users.lock_active_with_role(require(target.role_id))
         if not [i for i in active if i != target.id]:
             raise ConflictException(msg.LAST_SUPER_ADMIN)
 
