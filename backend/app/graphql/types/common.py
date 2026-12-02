@@ -5,7 +5,7 @@ from typing import Any, Generic, TypeVar
 import strawberry
 from pydantic import BaseModel
 
-from app.responses.exceptions import ValidationException
+from app.exceptions.errors import ValidationException
 
 T = TypeVar("T")
 MAX_PAGE_SIZE = 100

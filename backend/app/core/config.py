@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
     APP_NAME: str = "LLM Chatbox"
-    APP_ENV: Literal["development", "testing"] = "development"
+    APP_ENV: Literal["development"] = "development"
     API_PREFIX: str = "/api"
     FRONTEND_URL: str = "http://localhost:5173"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -28,7 +28,6 @@ class Settings(BaseSettings):
     API_LOG_RETENTION_DAYS: int = 30
 
     DATABASE_URL: str
-    TEST_DATABASE_URL: str = ""
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
     DB_POOL_TIMEOUT_SECONDS: float = 10.0

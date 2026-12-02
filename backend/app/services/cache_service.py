@@ -1,7 +1,7 @@
 """The cache: JSON values in Redis under "<prefix>cache:<key>", with expiry.
 
 Redis being down never breaks a request: reads miss (the caller loads from PostgreSQL),
-writes and deletes are skipped and logged. Keys are listed in core/constants/cache_keys.py;
+writes and deletes are skipped and logged. Keys are listed in constants/cache_keys.py;
 invalidation on commit is in core/cache_invalidation.py.
 """
 

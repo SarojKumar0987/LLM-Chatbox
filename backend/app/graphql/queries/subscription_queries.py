@@ -2,7 +2,7 @@ import strawberry
 
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated
-from app.graphql.types.billing_types import SubscriptionDetailType
+from app.graphql.types.billing_type import SubscriptionDetailType
 from app.graphql.types.common import Page, check_page, convert, page
 from app.graphql.types.usage_type import EntitlementsType
 

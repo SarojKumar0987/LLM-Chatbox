@@ -6,8 +6,13 @@ import strawberry
 from strawberry.experimental import pydantic as sp
 from strawberry.scalars import JSON
 
-import app.graphql.types.billing_types  # noqa: F401 - registers the model enums
-from app.schemas.usage import DailyUsageOut, Entitlements, RemainingLimits, UsageSummary
+import app.graphql.types.billing_type  # noqa: F401 - registers the model enums
+from app.schemas.usage_schema import (
+    DailyUsageOut,
+    Entitlements,
+    RemainingLimits,
+    UsageSummary,
+)
 from app.services.stats_service import CacheStats, UsageStats
 
 

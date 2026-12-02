@@ -8,6 +8,12 @@ import requests
 from razorpay.errors import BadRequestError as RazorpayBadRequest
 from razorpay.errors import GatewayError, ServerError, SignatureVerificationError
 
+from app.exceptions.errors import (
+    BadGatewayException,
+    BadRequestException,
+    GatewayTimeoutException,
+    UnauthorizedException,
+)
 from app.integrations.payments.base import (
     BasePaymentGateway,
     ChargeState,
@@ -24,12 +30,6 @@ from app.integrations.payments.base import (
     to_minor_units,
 )
 from app.models.enums import BillingInterval, PaymentProvider
-from app.responses.exceptions import (
-    BadGatewayException,
-    BadRequestException,
-    GatewayTimeoutException,
-    UnauthorizedException,
-)
 
 _PERIODS = {BillingInterval.MONTH: "monthly", BillingInterval.YEAR: "yearly"}
 _REFUND_STATES = {"processed": RefundState.PROCESSED, "failed": RefundState.FAILED}

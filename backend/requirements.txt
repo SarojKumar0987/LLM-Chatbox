@@ -9,6 +9,7 @@ fastapi==0.165.0
 google-auth==2.63.1
 google-genai==3.6.1
 graphql-core==3.3.2
+httpx==0.29.0
 kombu==5.7.0
 openai==3.60.0
 pgvector==0.5.1

@@ -6,6 +6,7 @@ from typing import Annotated
 
 import strawberry
 
+from app.exceptions.errors import ValidationException
 from app.graphql.context import GQLInfo
 from app.graphql.inputs.admin_input import (
     CreateLLMModelInput,
@@ -25,7 +26,6 @@ from app.graphql.types.admin_type import (
     LLMProviderType,
 )
 from app.graphql.types.common import OperationResult, convert
-from app.responses.exceptions import ValidationException
 
 ReasonArg = Annotated[
     str, strawberry.argument(description="Why (kept in the audit log); 3-500 chars")

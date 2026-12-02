@@ -37,10 +37,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.models import User, UserIdentity
-from app.repositories.user_repository import UserIdentityRepository, UserRepository
-from app.responses import messages as msg
-from app.responses.exceptions import (
+from app.exceptions import messages as msg
+from app.exceptions.errors import (
     AppException,
     ConflictException,
     ForbiddenException,
@@ -48,9 +46,11 @@ from app.responses.exceptions import (
     ServiceUnavailableException,
     UnauthorizedException,
 )
+from app.models import User, UserIdentity
+from app.repositories.user_repository import UserIdentityRepository, UserRepository
 from app.schemas.auth_schema import GoogleLoginRequest, TokenPair
+from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
-from app.services.misc_service import AuditService
 from app.utils.redis_utils import redis_key
 
 logger = get_logger(__name__)

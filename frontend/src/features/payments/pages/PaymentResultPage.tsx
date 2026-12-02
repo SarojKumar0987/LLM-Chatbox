@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
 import { Spinner } from '@/components/common/Loader'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/constants'
 import { ConfirmStripeMutation } from '@/graphql/mutations'
 import { EntitlementsQuery, PaymentsQuery, SubscriptionOverviewQuery } from '@/graphql/queries'

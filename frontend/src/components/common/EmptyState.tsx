@@ -2,8 +2,8 @@ import type { LucideIcon } from 'lucide-react'
 import { AlertTriangle, Inbox } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/Button'
+import { cn } from '@/utils/cn'
 import { errorMessage } from '@/utils/errors'
 
 interface EmptyStateProps {

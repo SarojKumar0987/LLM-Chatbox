@@ -1,6 +1,7 @@
 from app.core.logger import get_logger
 from app.integrations.payments.factory import payment_factory
-from app.repositories.misc_repository import AuditLogRepository, NotificationRepository
+from app.repositories.audit_log_repository import AuditLogRepository
+from app.repositories.notification_repository import NotificationRepository
 from app.repositories.payment_repository import (
     PaymentAttemptRepository,
     PaymentRepository,
@@ -9,8 +10,9 @@ from app.repositories.payment_repository import (
 )
 from app.repositories.plan_repository import PlanRepository
 from app.repositories.subscription_repository import SubscriptionRepository
+from app.services.audit_service import AuditService
 from app.services.email_service import EmailService
-from app.services.misc_service import AuditService, NotificationService
+from app.services.notification_service import NotificationService
 from app.services.payment_service import PaymentService
 from app.services.subscription_service import SubscriptionService
 from app.tasks.base import RETRY, single_run

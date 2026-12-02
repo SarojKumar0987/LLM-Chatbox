@@ -1,6 +1,6 @@
 import { FileText } from 'lucide-react'
 
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover'
 
 export interface Citation {
   key: string

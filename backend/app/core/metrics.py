@@ -1,4 +1,4 @@
-"""Prometheus metrics, served at GET /metrics (see api/routes/health_routes.py).
+"""Prometheus metrics, served at GET /metrics (see api/routes/health.py).
 
 Every label has a small fixed set of values (route templates, schema root fields,
 provider names, outcomes), never user input, so a client can't create unbounded series.

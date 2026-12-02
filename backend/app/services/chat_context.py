@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
+from app.exceptions.errors import BadRequestException
 from app.integrations.llm.base import ChatMessage
-from app.responses.exceptions import BadRequestException
 from app.utils.token_utils import estimate_tokens
 
 PER_MESSAGE_OVERHEAD = 4

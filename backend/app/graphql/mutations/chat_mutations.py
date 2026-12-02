@@ -3,19 +3,19 @@ import uuid
 import strawberry
 from pydantic import ValidationError
 
+from app.exceptions import messages as msg
+from app.exceptions.errors import ValidationException
+from app.exceptions.handlers import validation_details
 from app.graphql.context import GQLInfo
-from app.graphql.inputs.chat_inputs import (
+from app.graphql.inputs.chat_input import (
     CreateConversationInput,
     FeedbackInput,
     UpdateConversationInput,
 )
 from app.graphql.permissions import authenticated
-from app.graphql.types.chat_types import ConversationType
+from app.graphql.types.chat_type import ConversationType
 from app.graphql.types.common import OperationResult, convert
 from app.models.enums import MessageStatus
-from app.responses import messages as msg
-from app.responses.exceptions import ValidationException
-from app.responses.handlers import validation_details
 from app.schemas.chat_schema import ConversationCreate, FeedbackRequest
 
 

@@ -6,11 +6,11 @@ import { Can } from '@/components/common/Can'
 import { DataTable, type TableColumn } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
 import { PAGE_SIZE, PERMISSIONS } from '@/config/constants'
-import { Field, FilterSelect, FormDialog } from '@/features/admin/shared'
-import { orNull, runAction } from '@/features/admin/utils'
+import { Field, FilterSelect, FormDialog } from '@/features/admin/components/AdminControls'
+import { orNull, runAction } from '@/features/admin/utils/adminActions'
 import type {
   AdminPaymentsQuery as Result,
   PaymentProvider,

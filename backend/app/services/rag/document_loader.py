@@ -16,7 +16,7 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.responses.exceptions import BadRequestException
+from app.exceptions.errors import BadRequestException
 from app.utils.file_validator import CSV, DOCX, MARKDOWN, PDF, TXT
 from app.utils.text_utils import normalize_text, truncate
 

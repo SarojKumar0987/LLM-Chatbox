@@ -15,7 +15,7 @@ from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
 from app.core.config import BACKEND_DIR, settings
-from app.responses.exceptions import UnauthorizedException
+from app.exceptions.errors import UnauthorizedException
 
 TokenType = Literal["access", "refresh", "upload", "email_verify"]
 

@@ -21,11 +21,11 @@ import strawberry
 
 from app.core.config import settings
 from app.core.security import decode_access_token
+from app.exceptions import messages as msg
+from app.exceptions.errors import UnauthorizedException
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated
 from app.graphql.types.notification_type import NotificationType
-from app.responses import messages as msg
-from app.responses.exceptions import UnauthorizedException
 from app.schemas.chat_schema import NotificationOut
 from app.utils.datetime_utils import utcnow
 

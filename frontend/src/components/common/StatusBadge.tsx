@@ -1,5 +1,5 @@
-import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/Badge'
+import { cn } from '@/utils/cn'
 import { humanize } from '@/utils/format'
 
 const TONES: Record<string, string> = {

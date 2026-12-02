@@ -8,7 +8,7 @@ server (TIME), so app servers' clocks don't matter.
 While Redis is unreachable, limits are enforced per process by an in-memory sliding
 window instead of being dropped, so login and registration limits never fail open.
 Usage (paid) limits don't depend on this: they're enforced in PostgreSQL.
-Rules are defined in core/constants/rate_limits.py.
+Rules are defined in constants/rate_limits.py.
 """
 
 import asyncio
@@ -21,8 +21,8 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from app.core.logger import get_logger
-from app.responses.exceptions import RateLimitException
-from app.schemas.rate_limit import RateLimitResult, RateLimitRule
+from app.exceptions.errors import RateLimitException
+from app.schemas.rate_limit_schema import RateLimitResult, RateLimitRule
 from app.utils.redis_utils import redis_key, to_int
 
 logger = get_logger(__name__)

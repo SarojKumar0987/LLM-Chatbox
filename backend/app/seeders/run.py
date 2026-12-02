@@ -12,7 +12,7 @@ import asyncio
 
 from sqlalchemy import func, select
 
-from app.core.constants.roles import SUPER_ADMIN
+from app.constants.roles import SUPER_ADMIN
 from app.core.database import SessionLocal, engine
 from app.models import AuditLog, Role, User
 from app.seeders.permission_seeder import seed_permissions

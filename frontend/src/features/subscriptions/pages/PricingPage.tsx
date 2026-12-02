@@ -7,8 +7,8 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { ErrorState } from '@/components/common/EmptyState'
 import { CardSkeleton } from '@/components/common/Loader'
 import { PageHeader } from '@/components/common/PageHeader'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import {
   Card,
   CardContent,
@@ -16,8 +16,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+} from '@/components/ui/Card'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs'
 import { CheckoutDialog } from '@/features/payments/components/CheckoutDialog'
 import type { PlanFieldsFragment } from '@/graphql/generated/graphql'
 import { ChangePlanMutation } from '@/graphql/mutations'

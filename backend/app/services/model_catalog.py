@@ -4,8 +4,8 @@ caller, never cached."""
 
 from typing import Any
 
+from app.constants import cache_keys
 from app.core.config import settings
-from app.core.constants import cache_keys
 from app.repositories.llm_repository import LLMModelRepository
 from app.services.cache_service import CacheService
 

@@ -14,14 +14,14 @@ from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.integrations.llm.factory import LLMProviderFactory
-from app.models import Conversation, LLMModel, LLMProvider, Message, TokenUsage, User
-from app.repositories.llm_repository import LLMModelRepository, LLMProviderRepository
-from app.responses.exceptions import (
+from app.exceptions.errors import (
     BadRequestException,
     ConflictException,
     NotFoundException,
 )
+from app.integrations.llm.factory import LLMProviderFactory
+from app.models import Conversation, LLMModel, LLMProvider, Message, TokenUsage, User
+from app.repositories.llm_repository import LLMModelRepository, LLMProviderRepository
 from app.schemas.admin_schema import (
     AdminLLMModelOut,
     LLMModelCreate,
@@ -30,7 +30,7 @@ from app.schemas.admin_schema import (
     LLMProviderOut,
     LLMProviderUpdate,
 )
-from app.services.misc_service import AuditService
+from app.services.audit_service import AuditService
 
 DEFAULT_REQUIRED = "Choose another default model first"
 

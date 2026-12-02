@@ -4,7 +4,7 @@
     @strawberry.mutation(extensions=[requires("roles:manage")])
     @strawberry.mutation(extensions=[super_admin()])
 
-Rate limits are in graphql/extensions/rate_limit.py. Permissions raise app.responses
+Rate limits are in graphql/extensions/rate_limit.py. Permissions raise app.exceptions
 exceptions; the error formatter turns them into UNAUTHENTICATED / FORBIDDEN errors.
 """
 
@@ -12,9 +12,9 @@ from typing import Any
 
 from strawberry.permission import BasePermission, PermissionExtension
 
+from app.exceptions import messages as msg
+from app.exceptions.errors import ForbiddenException
 from app.graphql.context import GQLInfo
-from app.responses import messages as msg
-from app.responses.exceptions import ForbiddenException
 from app.services.permission_service import PermissionService
 
 

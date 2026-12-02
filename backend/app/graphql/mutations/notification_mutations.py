@@ -2,10 +2,10 @@ import uuid
 
 import strawberry
 
+from app.exceptions import messages as msg
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated
 from app.graphql.types.common import OperationResult
-from app.responses import messages as msg
 
 
 @strawberry.type

@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import Any
 
 from app.core.config import settings
+from app.exceptions.errors import UsageLimitException
 from app.models import DailyUsage, LLMModel
 from app.models.token_usage import USAGE_EMBEDDING
 from app.repositories.daily_usage_repository import DailyUsageRepository
@@ -20,8 +21,7 @@ from app.repositories.usage_reservation_repository import (
     Reserved,
     UsageReservationRepository,
 )
-from app.responses.exceptions import UsageLimitException
-from app.schemas.usage import RemainingLimits
+from app.schemas.usage_schema import RemainingLimits
 from app.services.entitlement_service import (
     FEATURE_MONTHLY_EMBEDDING_TOKENS,
     PlanContext,

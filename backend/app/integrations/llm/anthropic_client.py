@@ -3,6 +3,11 @@ from typing import Any
 
 import anthropic
 
+from app.exceptions.errors import (
+    BadGatewayException,
+    GatewayTimeoutException,
+    RateLimitException,
+)
 from app.integrations.llm.base import (
     BaseProvider,
     ChatRequest,
@@ -10,11 +15,6 @@ from app.integrations.llm.base import (
     StreamEvent,
     TextDelta,
     map_finish_reason,
-)
-from app.responses.exceptions import (
-    BadGatewayException,
-    GatewayTimeoutException,
-    RateLimitException,
 )
 
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"

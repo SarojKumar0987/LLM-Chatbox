@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 
 import { FormField } from '@/components/common/FormField'
 import { Spinner } from '@/components/common/Loader'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/constants'
 import { AuthCard, FormError } from '@/features/auth/components/AuthCard'
 import { AuthDivider, GoogleSignInButton } from '@/features/auth/components/GoogleSignInButton'

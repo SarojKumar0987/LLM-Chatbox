@@ -1,7 +1,7 @@
 from app.core.config import Settings, settings
+from app.exceptions.errors import ServiceUnavailableException
 from app.integrations.payments.base import BasePaymentGateway
 from app.models.enums import PaymentProvider
-from app.responses.exceptions import ServiceUnavailableException
 
 
 class PaymentGatewayFactory:

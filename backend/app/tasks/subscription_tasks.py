@@ -3,10 +3,12 @@ rows are claimed with FOR UPDATE SKIP LOCKED and notifications carry a dedupe ke
 
 from app.core.logger import get_logger
 from app.integrations.payments.factory import payment_factory
-from app.repositories.misc_repository import AuditLogRepository, NotificationRepository
+from app.repositories.audit_log_repository import AuditLogRepository
+from app.repositories.notification_repository import NotificationRepository
 from app.repositories.plan_repository import PlanRepository
 from app.repositories.subscription_repository import SubscriptionRepository
-from app.services.misc_service import AuditService, NotificationService
+from app.services.audit_service import AuditService
+from app.services.notification_service import NotificationService
 from app.services.subscription_service import SubscriptionService
 from app.tasks.base import RETRY, single_run
 from app.tasks.celery_app import celery_app

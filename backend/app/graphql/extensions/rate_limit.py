@@ -1,4 +1,4 @@
-"""Operation-level rate limits for resolvers (rules: core/constants/rate_limits.py).
+"""Operation-level rate limits for resolvers (rules: constants/rate_limits.py).
 
     @strawberry.mutation(extensions=[limited(login_rule)])
     @strawberry.subscription(extensions=[plan_limited()])
@@ -14,10 +14,10 @@ from typing import Any
 from strawberry.permission import BasePermission, PermissionExtension
 
 from app.api.dependencies import account_identifier, client_ip
-from app.core.constants.rate_limits import chat_rule
+from app.constants.rate_limits import chat_rule
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import IsAuthenticated
-from app.schemas.rate_limit import KeyBy, RateLimitRule
+from app.schemas.rate_limit_schema import KeyBy, RateLimitRule
 
 RuleFactory = Callable[[], RateLimitRule]
 

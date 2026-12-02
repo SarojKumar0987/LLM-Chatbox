@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 
 import { Spinner } from '@/components/common/Loader'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import {
   Dialog,
   DialogContent,
@@ -10,12 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+} from '@/components/ui/Dialog'
+import { Label } from '@/components/ui/Label'
+import { Switch } from '@/components/ui/Switch'
 import { useCheckout } from '@/features/payments/hooks/useCheckout'
 import type { PaymentProvider } from '@/graphql/generated/graphql'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const PROVIDERS: { value: PaymentProvider; label: string; hint: string }[] = [
   { value: 'RAZORPAY', label: 'Razorpay', hint: 'UPI, cards, netbanking (India)' },

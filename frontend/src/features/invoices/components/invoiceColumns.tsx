@@ -2,7 +2,7 @@ import { Download } from 'lucide-react'
 
 import type { TableColumn } from '@/components/common/DataTable'
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { downloadInvoice } from '@/features/invoices/utils/downloadInvoice'
 import type { InvoiceFieldsFragment } from '@/graphql/generated/graphql'
 import { formatDate, formatMoney, humanize } from '@/utils/format'

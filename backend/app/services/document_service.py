@@ -19,18 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.models import Document, DocumentChunk, User
-from app.models.enums import DocumentStage, DocumentStatus
-from app.repositories.conversation_document_repository import (
-    ConversationDocumentRepository,
-)
-from app.repositories.conversation_repository import ConversationRepository
-from app.repositories.document_chunk_repository import (
-    DocumentChunkRepository,
-    SearchFilters,
-)
-from app.repositories.document_repository import DocumentRepository
-from app.responses.exceptions import (
+from app.exceptions.errors import (
     AppException,
     BadGatewayException,
     BadRequestException,
@@ -43,6 +32,17 @@ from app.responses.exceptions import (
     UnsupportedMediaTypeException,
     UsageLimitException,
 )
+from app.models import Document, DocumentChunk, User
+from app.models.enums import DocumentStage, DocumentStatus
+from app.repositories.conversation_document_repository import (
+    ConversationDocumentRepository,
+)
+from app.repositories.conversation_repository import ConversationRepository
+from app.repositories.document_chunk_repository import (
+    DocumentChunkRepository,
+    SearchFilters,
+)
+from app.repositories.document_repository import DocumentRepository
 from app.schemas.document_schema import (
     DocumentSearchHit,
     DocumentSearchRequest,

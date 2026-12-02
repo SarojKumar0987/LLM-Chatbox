@@ -18,13 +18,13 @@ from strawberry.extensions import MaskErrors
 
 from app.core.logger import get_logger
 from app.core.metrics import GRAPHQL_ERRORS
-from app.responses import messages as msg
-from app.responses.exceptions import (
+from app.exceptions import messages as msg
+from app.exceptions.errors import (
     AppException,
     InternalServerException,
     ValidationException,
 )
-from app.responses.handlers import classify_database_error, validation_details
+from app.exceptions.handlers import classify_database_error, validation_details
 
 logger = get_logger("app.graphql")
 

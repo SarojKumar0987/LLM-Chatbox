@@ -1,8 +1,8 @@
 import { ArrowUp, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/Button'
+import { cn } from '@/utils/cn'
 
 export const MAX_MESSAGE_CHARS = 32_000
 

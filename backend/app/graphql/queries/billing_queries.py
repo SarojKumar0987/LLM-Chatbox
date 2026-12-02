@@ -5,7 +5,7 @@ import strawberry
 
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated, requires
-from app.graphql.types.billing_types import (
+from app.graphql.types.billing_type import (
     AdminPaymentType,
     BillingProfileType,
     InvoiceType,

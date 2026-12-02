@@ -1,13 +1,13 @@
 import { AlertTriangle, Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { memo, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Button } from '@/components/ui/Button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/Tooltip'
 import { BranchNav } from '@/features/chat/components/BranchNav'
 import { Markdown } from '@/features/chat/components/Markdown'
 import { SourceList, type Citation } from '@/features/chat/components/SourceList'
 import { useCopy } from '@/hooks/useCopy'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { formatNumber } from '@/utils/format'
 
 interface AssistantMessageProps {

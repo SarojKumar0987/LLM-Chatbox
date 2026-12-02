@@ -15,7 +15,7 @@ from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Session
 
-from app.core.constants import cache_keys
+from app.constants import cache_keys
 from app.core.logger import get_logger
 
 logger = get_logger(__name__)

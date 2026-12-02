@@ -4,6 +4,7 @@ from typing import Any
 
 import stripe
 
+from app.exceptions.errors import BadGatewayException, UnauthorizedException
 from app.integrations.payments.base import (
     BasePaymentGateway,
     ChargeState,
@@ -20,7 +21,6 @@ from app.integrations.payments.base import (
     to_minor_units,
 )
 from app.models.enums import BillingInterval, PaymentProvider
-from app.responses.exceptions import BadGatewayException, UnauthorizedException
 
 SIGNATURE_TOLERANCE_SECONDS = 300  # rejects replayed webhook deliveries older than this
 _INTERVALS = {BillingInterval.MONTH: "month", BillingInterval.YEAR: "year"}

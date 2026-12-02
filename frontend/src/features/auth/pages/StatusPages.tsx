@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { Spinner } from '@/components/common/Loader'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/constants'
 import { AuthCard } from '@/features/auth/components/AuthCard'
 import { RequestEmailVerificationMutation, VerifyEmailMutation } from '@/graphql/mutations'

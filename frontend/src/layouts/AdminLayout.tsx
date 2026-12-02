@@ -25,11 +25,11 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PageLoader } from '@/components/common/Loader'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { UserMenu } from '@/components/common/UserMenu'
-import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Button } from '@/components/ui/Button'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/Sheet'
 import { PERMISSIONS, ROUTES } from '@/config/constants'
 import { useAuthStore, hasPermission } from '@/stores/authStore'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 interface NavItem {
   to: string

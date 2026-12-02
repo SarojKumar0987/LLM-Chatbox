@@ -3,27 +3,27 @@ import { memo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+} from '@/components/ui/Dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+} from '@/components/ui/DropdownMenu'
+import { Input } from '@/components/ui/Input'
 import { ROUTES } from '@/config/constants'
 import { useConversationActions } from '@/features/conversations/hooks/useConversationActions'
 import type { ConversationFieldsFragment } from '@/graphql/generated/graphql'
-import { conversationTitle } from '@/features/chat/utils'
-import { cn } from '@/lib/utils'
+import { conversationTitle } from '@/features/chat/utils/chatItems'
+import { cn } from '@/utils/cn'
 
 function ConversationItemBase({
   conversation,

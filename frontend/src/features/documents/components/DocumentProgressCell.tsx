@@ -1,7 +1,7 @@
 import { useSubscription } from '@apollo/client/react'
 
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { Progress } from '@/components/ui/progress'
+import { Progress } from '@/components/ui/Progress'
 import type { DocumentStatus } from '@/graphql/generated/graphql'
 import { DocumentsQuery } from '@/graphql/queries'
 import { DocumentProgressSubscription } from '@/graphql/subscriptions'

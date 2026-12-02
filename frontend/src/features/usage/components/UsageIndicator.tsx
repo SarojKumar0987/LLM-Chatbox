@@ -2,10 +2,10 @@ import { useQuery } from '@apollo/client/react'
 import { Gauge } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/Tooltip'
 import { ROUTES } from '@/config/constants'
 import { RemainingLimitsQuery } from '@/graphql/queries'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { formatCompact, formatDateTime, limitText } from '@/utils/format'
 
 export function UsageIndicator({ className }: { className?: string }) {

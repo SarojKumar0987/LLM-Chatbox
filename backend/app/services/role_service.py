@@ -2,21 +2,21 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants.roles import BUILT_IN_ROLES, LOCKED_ROLES
 from app.core.config import settings
-from app.core.constants.roles import BUILT_IN_ROLES, LOCKED_ROLES
-from app.models import Permission, Role, User
-from app.repositories.permission_repository import PermissionRepository
-from app.repositories.role_repository import RoleRepository
-from app.responses import messages as msg
-from app.responses.exceptions import (
+from app.exceptions import messages as msg
+from app.exceptions.errors import (
     BadRequestException,
     ConflictException,
     ForbiddenException,
     NotFoundException,
 )
+from app.models import Permission, Role, User
+from app.repositories.permission_repository import PermissionRepository
+from app.repositories.role_repository import RoleRepository
 from app.schemas.role_schema import RoleCreate, RoleUpdate
 from app.seeders.permission_seeder import PERMISSIONS
-from app.services.misc_service import AuditService
+from app.services.audit_service import AuditService
 from app.services.permission_service import PermissionService
 
 PROTECTED_ROLES = set(BUILT_IN_ROLES)

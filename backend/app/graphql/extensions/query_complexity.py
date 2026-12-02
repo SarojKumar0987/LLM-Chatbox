@@ -29,7 +29,7 @@ from strawberry.extensions import (
 )
 
 from app.core.config import settings
-from app.responses import messages as msg
+from app.exceptions import messages as msg
 
 DEFAULT_LIST_SIZE = 20
 LIST_ARGUMENTS = ("limit", "first")

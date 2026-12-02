@@ -1,8 +1,8 @@
 import { Check, Copy, Pencil } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/Button'
+import { Textarea } from '@/components/ui/Textarea'
 import { BranchNav } from '@/features/chat/components/BranchNav'
 import { useCopy } from '@/hooks/useCopy'
 

@@ -8,7 +8,7 @@ from decimal import Decimal
 import strawberry
 from strawberry.scalars import JSON
 
-from app.graphql.inputs.billing_inputs import to_model
+from app.graphql.inputs.billing_input import to_model
 from app.models.enums import (
     InvoiceKind,
     InvoiceStatus,

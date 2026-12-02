@@ -17,21 +17,21 @@ from starlette.requests import HTTPConnection
 from app.core.database import SessionLocal, get_db
 from app.core.redis import get_redis
 from app.core.security import decode_access_token
+from app.exceptions.errors import UnauthorizedException
+from app.integrations.embeddings.base import EmbeddingProvider
+from app.integrations.embeddings.factory import get_embedding_provider
 from app.integrations.llm.factory import LLMProviderFactory, llm_factory
 from app.integrations.payments.factory import PaymentGatewayFactory, payment_factory
+from app.integrations.storage.base import FileStorage
+from app.integrations.storage.factory import get_storage
 from app.models import User
-from app.responses.exceptions import UnauthorizedException
 from app.services.cache_service import CacheService
 from app.services.container import Infrastructure, ServiceContainer
 from app.services.document_service import Enqueue
 from app.services.email_service import EmailService
-from app.services.embeddings.base_embedding import EmbeddingProvider
-from app.services.embeddings.embedding_factory import get_embedding_provider
 from app.services.generation_control import GenerationControl
 from app.services.google_auth_service import GoogleTokenVerifier, google_verifier
 from app.services.rate_limit_service import RateLimitService
-from app.services.storage.base_storage import FileStorage
-from app.services.storage.storage_factory import get_storage
 
 SessionDep = Annotated[AsyncSession, Depends(get_db)]
 bearer_scheme = HTTPBearer(auto_error=False)

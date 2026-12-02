@@ -4,26 +4,26 @@ import { useMemo, useState } from 'react'
 
 import { DataTable, type TableColumn } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/Button'
+import { Checkbox } from '@/components/ui/Checkbox'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { JsonView } from '@/features/admin/shared'
+} from '@/components/ui/Dialog'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs'
+import { JsonView } from '@/features/admin/components/AdminControls'
 import type {
   ApiLogsQuery as ApiResult,
   AuditLogsQuery as AuditResult,
 } from '@/graphql/generated/graphql'
 import { ApiLogsQuery, AuditLogsQuery } from '@/graphql/queries/admin'
 import { useDebounce } from '@/hooks/useDebounce'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { downloadCsv } from '@/utils/csv'
 import { formatDateTime, humanize } from '@/utils/format'
 

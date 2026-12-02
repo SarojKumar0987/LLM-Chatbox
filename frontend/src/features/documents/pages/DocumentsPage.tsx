@@ -7,14 +7,14 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type TableColumn } from '@/components/common/DataTable'
 import { PageHeader, StatCard } from '@/components/common/PageHeader'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from '@/components/ui/Select'
 import { PAGE_SIZE, ROUTES } from '@/config/constants'
 import { DocumentProgressCell } from '@/features/documents/components/DocumentProgressCell'
 import { FileUploader } from '@/features/documents/components/FileUploader'

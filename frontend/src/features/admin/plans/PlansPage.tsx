@@ -6,17 +6,17 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type TableColumn } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import { Field, FilterSelect, FormDialog } from '@/features/admin/shared'
-import { orNull, orNullInt, runAction } from '@/features/admin/utils'
+} from '@/components/ui/DropdownMenu'
+import { Input } from '@/components/ui/Input'
+import { Field, FilterSelect, FormDialog } from '@/features/admin/components/AdminControls'
+import { orNull, orNullInt, runAction } from '@/features/admin/utils/adminActions'
 import type { BillingInterval, PlanFieldsFragment } from '@/graphql/generated/graphql'
 import {
   CreatePlanMutation,

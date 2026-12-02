@@ -1,8 +1,5 @@
 dist
-coverage
 node_modules
-playwright-report
-test-results
 src/graphql/generated
 schema.graphql
 package-lock.json

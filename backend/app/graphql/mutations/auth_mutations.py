@@ -3,8 +3,7 @@ from typing import cast
 import strawberry
 from fastapi import BackgroundTasks
 
-from app.core.config import settings
-from app.core.constants.rate_limits import (
+from app.constants.rate_limits import (
     auth_rule,
     email_verification_rule,
     login_account_rule,
@@ -13,9 +12,11 @@ from app.core.constants.rate_limits import (
     password_reset_rule,
     register_rule,
 )
+from app.core.config import settings
+from app.exceptions import messages as msg
 from app.graphql.context import GQLInfo
 from app.graphql.extensions.rate_limit import limit_account, limited
-from app.graphql.inputs.user_inputs import (
+from app.graphql.inputs.user_input import (
     ChangePasswordInput,
     ForgotPasswordInput,
     LoginInput,
@@ -25,12 +26,11 @@ from app.graphql.inputs.user_inputs import (
 )
 from app.graphql.permissions import authenticated
 from app.graphql.types.common import OperationResult, convert
-from app.graphql.types.user_types import (
+from app.graphql.types.user_type import (
     GoogleAuthPayloadType,
     TokenPairType,
     UserType,
 )
-from app.responses import messages as msg
 from app.schemas.auth_schema import GoogleLoginRequest
 
 

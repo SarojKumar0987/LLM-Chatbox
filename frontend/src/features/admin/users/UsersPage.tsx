@@ -7,20 +7,20 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type TableColumn } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/Button'
+import { Checkbox } from '@/components/ui/Checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+} from '@/components/ui/DropdownMenu'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 import { PAGE_SIZE, PERMISSIONS } from '@/config/constants'
-import { Field, FilterSelect, FormDialog } from '@/features/admin/shared'
-import { orNull, runAction } from '@/features/admin/utils'
+import { Field, FilterSelect, FormDialog } from '@/features/admin/components/AdminControls'
+import { orNull, runAction } from '@/features/admin/utils/adminActions'
 import type { SortDirection, UserFieldsFragment, UserSortField } from '@/graphql/generated/graphql'
 import {
   CreateUserMutation,

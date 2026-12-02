@@ -14,6 +14,11 @@ from starlette.datastructures import UploadFile
 from strawberry.file_uploads import Upload
 
 from app.core.config import settings
+from app.exceptions.errors import (
+    BadRequestException,
+    PayloadTooLargeException,
+    ValidationException,
+)
 from app.graphql.context import GQLInfo
 from app.graphql.extensions.rate_limit import plan_limited
 from app.graphql.inputs.document_input import (
@@ -21,14 +26,9 @@ from app.graphql.inputs.document_input import (
     InitializeDocumentUploadInput,
 )
 from app.graphql.permissions import authenticated
-from app.graphql.types.chat_types import SourceRef, TokenUsage
+from app.graphql.types.chat_type import SourceRef, TokenUsage
 from app.graphql.types.common import OperationResult, convert, convert_all
 from app.graphql.types.document_type import DocumentType, UploadTargetType
-from app.responses.exceptions import (
-    BadRequestException,
-    PayloadTooLargeException,
-    ValidationException,
-)
 from app.services.chat_service import stream_reply
 
 CHUNK_BYTES = 64 * 1024

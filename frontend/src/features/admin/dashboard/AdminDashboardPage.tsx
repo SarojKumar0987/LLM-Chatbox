@@ -6,7 +6,7 @@ import { BarsChart, ChartCard, DonutChart } from '@/components/common/Charts'
 import { ErrorState } from '@/components/common/EmptyState'
 import { CardSkeleton } from '@/components/common/Loader'
 import { PageHeader, StatCard } from '@/components/common/PageHeader'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs'
 import { AdminDashboardQuery } from '@/graphql/queries/admin'
 import { formatCompact, formatDateTime, formatMoney, formatNumber, humanize } from '@/utils/format'
 

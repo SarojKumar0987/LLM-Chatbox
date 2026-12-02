@@ -10,10 +10,10 @@ from strawberry.experimental import pydantic as sp
 from strawberry.scalars import JSON
 
 from app.graphql.context import GQLInfo
-from app.graphql.types.billing_types import _remaining_days
+from app.graphql.types.billing_type import _remaining_days
 from app.graphql.types.common import convert
 from app.graphql.types.usage_type import CacheStatsType
-from app.graphql.types.user_types import UserType
+from app.graphql.types.user_type import UserType
 from app.models.enums import SubscriptionStatus
 from app.schemas.admin_schema import (
     AdminLLMModelOut,

@@ -7,9 +7,12 @@ from functools import cached_property
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.integrations.embeddings.base import EmbeddingProvider
 from app.integrations.llm.factory import LLMProviderFactory
 from app.integrations.payments.factory import PaymentGatewayFactory
+from app.integrations.storage.base import FileStorage
 from app.repositories.analytics_repository import AnalyticsRepository
+from app.repositories.audit_log_repository import APILogRepository, AuditLogRepository
 from app.repositories.conversation_document_repository import (
     ConversationDocumentRepository,
 )
@@ -20,14 +23,10 @@ from app.repositories.conversation_repository import (
 from app.repositories.daily_usage_repository import DailyUsageRepository
 from app.repositories.document_chunk_repository import DocumentChunkRepository
 from app.repositories.document_repository import DocumentRepository
+from app.repositories.feedback_repository import FeedbackRepository
 from app.repositories.llm_repository import LLMModelRepository, LLMProviderRepository
 from app.repositories.message_source_repository import MessageSourceRepository
-from app.repositories.misc_repository import (
-    APILogRepository,
-    AuditLogRepository,
-    FeedbackRepository,
-    NotificationRepository,
-)
+from app.repositories.notification_repository import NotificationRepository
 from app.repositories.payment_repository import (
     BillingProfileRepository,
     InvoiceRepository,
@@ -46,6 +45,7 @@ from app.repositories.token_repository import (
 )
 from app.repositories.token_usage_repository import TokenUsageRepository
 from app.repositories.user_repository import UserIdentityRepository, UserRepository
+from app.services.audit_service import AuditService, LogService
 from app.services.auth_service import AuthService
 from app.services.cache_service import CacheService
 from app.services.chat_service import ChatService
@@ -56,30 +56,24 @@ from app.services.document_service import (
     Enqueue,
 )
 from app.services.email_service import EmailService
-from app.services.embeddings.base_embedding import EmbeddingProvider
 from app.services.entitlement_service import EntitlementService
+from app.services.feedback_service import FeedbackService
 from app.services.generation_control import GenerationControl
 from app.services.google_auth_service import GoogleAuthService, GoogleTokenVerifier
 from app.services.invoice_service import InvoiceService
 from app.services.llm_admin_service import LLMAdminService
-from app.services.misc_service import (
-    AuditService,
-    FeedbackService,
-    LogService,
-    NotificationService,
-)
 from app.services.model_catalog import ModelCatalog
+from app.services.notification_service import NotificationService
 from app.services.payment_service import PaymentService
 from app.services.permission_service import PermissionService
 from app.services.plan_service import PlanService
 from app.services.rag.embedding_service import EmbeddingService
+from app.services.rag.rag_service import RagService
 from app.services.rag.retrieval_service import RetrievalService
 from app.services.rag.vector_store import VectorStore
-from app.services.rag_service import RagService
 from app.services.rate_limit_service import RateLimitService
 from app.services.role_service import RoleService
 from app.services.stats_service import StatsService
-from app.services.storage.base_storage import FileStorage
 from app.services.storage_service import StorageService
 from app.services.subscription_service import SubscriptionService
 from app.services.token_reservation_service import TokenReservationService

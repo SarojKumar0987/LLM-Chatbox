@@ -7,17 +7,17 @@ from dataclasses import dataclass
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.models.document_chunk import EMBEDDING_DIMENSIONS
-from app.responses.exceptions import (
+from app.exceptions.errors import (
     BadGatewayException,
     GatewayTimeoutException,
     ServiceUnavailableException,
 )
-from app.services.embeddings.base_embedding import (
+from app.integrations.embeddings.base import (
     EmbeddingKind,
     EmbeddingProvider,
     EmbeddingResult,
 )
+from app.models.document_chunk import EMBEDDING_DIMENSIONS
 
 logger = get_logger(__name__)
 RETRYABLE = (BadGatewayException, GatewayTimeoutException)

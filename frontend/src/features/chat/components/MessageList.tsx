@@ -10,10 +10,10 @@ import {
   type ReactNode,
 } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { AssistantMessage } from '@/features/chat/components/AssistantMessage'
 import { UserMessage } from '@/features/chat/components/UserMessage'
-import { buildItems, citations, type Item } from '@/features/chat/utils'
+import { buildItems, citations, type Item } from '@/features/chat/utils/chatItems'
 import type { MessageFieldsFragment } from '@/graphql/generated/graphql'
 import type { LiveReply } from '@/stores/chatStore'
 

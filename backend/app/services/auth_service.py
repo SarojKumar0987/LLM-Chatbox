@@ -19,6 +19,13 @@ from app.core.security import (
     verify_password_async,
     verify_token,
 )
+from app.exceptions import messages as msg
+from app.exceptions.errors import (
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    UnauthorizedException,
+)
 from app.models import PasswordResetToken, RefreshToken, User
 from app.repositories.plan_repository import PlanRepository
 from app.repositories.role_repository import RoleRepository
@@ -28,15 +35,8 @@ from app.repositories.token_repository import (
     RefreshTokenRepository,
 )
 from app.repositories.user_repository import UserRepository
-from app.responses import messages as msg
-from app.responses.exceptions import (
-    BadRequestException,
-    ConflictException,
-    ForbiddenException,
-    UnauthorizedException,
-)
 from app.schemas.auth_schema import RegisterRequest, TokenPair
-from app.services.misc_service import AuditService
+from app.services.audit_service import AuditService
 from app.services.subscription_service import assign_free_plan
 
 logger = get_logger(__name__)

@@ -1,7 +1,7 @@
 import { Loader2 } from 'lucide-react'
 
-import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { cn } from '@/utils/cn'
 import { useAuthStore } from '@/stores/authStore'
 
 export function Spinner({ className, label = 'Loading' }: { className?: string; label?: string }) {

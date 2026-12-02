@@ -26,6 +26,7 @@ from redis.exceptions import RedisError
 
 from app.core.config import settings
 from app.core.logger import get_logger
+from app.exceptions.errors import UsageLimitException
 from app.models import LLMModel, UsageReservation
 from app.repositories.daily_usage_repository import DailyUsageRepository
 from app.repositories.usage_reservation_repository import (
@@ -34,7 +35,6 @@ from app.repositories.usage_reservation_repository import (
     Reserved,
     UsageReservationRepository,
 )
-from app.responses.exceptions import UsageLimitException
 from app.services.entitlement_service import PlanContext
 from app.services.usage_limit_service import UsageLimitService
 from app.utils.datetime_utils import seconds_until_next_day, usage_day, utcnow

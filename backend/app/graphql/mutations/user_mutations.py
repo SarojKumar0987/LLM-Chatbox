@@ -4,7 +4,7 @@ import strawberry
 
 from app.core.config import settings
 from app.graphql.context import GQLInfo
-from app.graphql.inputs.user_inputs import (
+from app.graphql.inputs.user_input import (
     CreatePermissionInput,
     CreateRoleInput,
     CreateUserInput,
@@ -15,7 +15,7 @@ from app.graphql.inputs.user_inputs import (
 )
 from app.graphql.permissions import authenticated, requires, super_admin
 from app.graphql.types.common import OperationResult, convert
-from app.graphql.types.user_types import MeType, PermissionType, RoleType, UserType
+from app.graphql.types.user_type import MeType, PermissionType, RoleType, UserType
 from app.schemas.auth_schema import RegisterRequest
 from app.schemas.role_schema import RoleCreate
 from app.schemas.user_schema import AdminUserUpdate

@@ -1,13 +1,13 @@
 import uuid
 
 from app.core.logger import get_logger
+from app.integrations.storage.factory import get_storage
 from app.models import Invoice
 from app.repositories.payment_repository import (
     BillingProfileRepository,
     InvoiceRepository,
 )
 from app.services.invoice_service import InvoiceService
-from app.services.storage.storage_factory import get_storage
 from app.tasks.base import RETRY, single_run
 from app.tasks.celery_app import celery_app
 from app.tasks.runner import run_with_session

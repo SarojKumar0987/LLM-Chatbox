@@ -3,9 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { PageLoader } from '@/components/common/Loader'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/Sheet'
 import { ChatSidebar } from '@/features/chat/components/ChatSidebar'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { useUiStore } from '@/stores/uiStore'
 
 export function ChatLayout() {

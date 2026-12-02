@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.repositories.misc_repository import APILogRepository
+from app.repositories.audit_log_repository import APILogRepository
 from app.repositories.token_repository import (
     PasswordResetTokenRepository,
     RefreshTokenRepository,

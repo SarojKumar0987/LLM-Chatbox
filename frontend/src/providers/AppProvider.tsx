@@ -2,7 +2,7 @@ import { ApolloProvider } from '@apollo/client/react'
 import { useEffect, type ReactNode } from 'react'
 import { Toaster } from 'sonner'
 
-import { TooltipProvider } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/Tooltip'
 import { apolloClient } from '@/graphql/client'
 import { restoreSession, syncCurrentUser } from '@/graphql/session'
 import { useTheme } from '@/hooks/useTheme'

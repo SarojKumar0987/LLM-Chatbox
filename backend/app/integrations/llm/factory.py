@@ -1,8 +1,8 @@
 from collections.abc import Callable
 
 from app.core.config import Settings, settings
+from app.exceptions.errors import ServiceUnavailableException
 from app.integrations.llm.base import BaseProvider
-from app.responses.exceptions import ServiceUnavailableException
 
 
 def _anthropic(s: Settings) -> BaseProvider:

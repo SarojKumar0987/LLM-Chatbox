@@ -14,13 +14,13 @@ import strawberry
 
 from app.graphql.context import GQLInfo
 from app.graphql.extensions.rate_limit import plan_limited
-from app.graphql.inputs.chat_inputs import (
+from app.graphql.inputs.chat_input import (
     EditMessageInput,
     RegenerateInput,
     SendMessageInput,
 )
 from app.graphql.inputs.document_input import DocumentMessageInput
-from app.graphql.types.chat_types import (
+from app.graphql.types.chat_type import (
     ChatEvent,
     ContextInfo,
     DeltaEvent,

@@ -3,10 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.router import api_router
-from app.api.routes import health_routes
+from app.api.routes import health
 from app.core.config import settings
 from app.core.lifespan import lifespan
 from app.core.logger import setup_logging
+from app.exceptions.handlers import register_exception_handlers
 from app.graphql.router import build_router
 from app.middleware import (
     RateLimitMiddleware,
@@ -14,7 +15,6 @@ from app.middleware import (
     RequestLoggerMiddleware,
     SecurityHeadersMiddleware,
 )
-from app.responses.handlers import register_exception_handlers
 
 
 def create_app() -> FastAPI:
@@ -49,7 +49,7 @@ def create_app() -> FastAPI:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
 
     register_exception_handlers(app)
-    app.include_router(health_routes.router)
+    app.include_router(health.router)
     app.include_router(build_router(), prefix="/graphql")
     app.include_router(api_router, prefix=settings.API_PREFIX)
     return app

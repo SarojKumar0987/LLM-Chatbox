@@ -3,7 +3,7 @@ import uuid
 import strawberry
 
 from app.graphql.context import GQLInfo
-from app.graphql.inputs.user_inputs import UserFilter, UserSort
+from app.graphql.inputs.user_input import UserFilter, UserSort
 from app.graphql.permissions import authenticated, requires
 from app.graphql.types.common import (
     Page,
@@ -13,7 +13,7 @@ from app.graphql.types.common import (
     convert_all,
     page,
 )
-from app.graphql.types.user_types import MeType, PermissionType, RoleType, UserType
+from app.graphql.types.user_type import MeType, PermissionType, RoleType, UserType
 
 
 @strawberry.type

@@ -25,6 +25,12 @@ from app.core.config import settings
 from app.core.logger import get_logger
 from app.core.metrics import record_llm_call, track_llm
 from app.core.redis import get_redis
+from app.exceptions.errors import (
+    AppException,
+    BadRequestException,
+    ConflictException,
+    NotFoundException,
+)
 from app.integrations.llm.base import ChatMessage, ChatRequest, StreamEnd, TextDelta
 from app.integrations.llm.factory import LLMProviderFactory
 from app.models import Conversation, LLMModel, Message, MessageSource, User
@@ -36,12 +42,6 @@ from app.repositories.conversation_repository import (
 )
 from app.repositories.document_chunk_repository import ChunkMatch
 from app.repositories.llm_repository import LLMModelRepository
-from app.responses.exceptions import (
-    AppException,
-    BadRequestException,
-    ConflictException,
-    NotFoundException,
-)
 from app.schemas.chat_schema import (
     ConversationCreate,
     ConversationUpdate,
@@ -57,7 +57,7 @@ from app.services.entitlement_service import (
     PlanContext,
 )
 from app.services.generation_control import GenerationControl, StopWatcher
-from app.services.rag_service import RagService
+from app.services.rag.rag_service import RagService
 from app.services.token_reservation_service import TokenReservationService
 from app.services.usage_service import build_usage_services
 from app.utils.text_utils import truncate

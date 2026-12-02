@@ -5,7 +5,7 @@ import strawberry
 
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated
-from app.graphql.types.chat_types import ConversationType, LLMModelType, MessageType
+from app.graphql.types.chat_type import ConversationType, LLMModelType, MessageType
 from app.graphql.types.common import Page, check_page, convert, page
 from app.schemas.chat_schema import LLMModelOut
 

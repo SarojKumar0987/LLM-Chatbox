@@ -4,8 +4,8 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.repositories.misc_repository import NotificationRepository
-from app.services.misc_service import NotificationService
+from app.repositories.notification_repository import NotificationRepository
+from app.services.notification_service import NotificationService
 from app.tasks.base import RETRY, single_run
 from app.tasks.celery_app import celery_app
 from app.tasks.runner import run_with_session

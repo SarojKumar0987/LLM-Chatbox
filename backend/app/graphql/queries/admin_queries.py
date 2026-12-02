@@ -25,7 +25,7 @@ from app.graphql.types.admin_type import (
     DashboardType,
     LLMProviderType,
 )
-from app.graphql.types.billing_types import InvoiceType
+from app.graphql.types.billing_type import InvoiceType
 from app.graphql.types.common import Page, check_page, convert, convert_all, page
 
 

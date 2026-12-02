@@ -2,7 +2,7 @@ import { useQuery } from '@apollo/client/react'
 import { Bell } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/constants'
 import { UnreadCountQuery } from '@/graphql/queries'
 

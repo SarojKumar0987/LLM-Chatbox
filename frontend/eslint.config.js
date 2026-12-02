@@ -7,14 +7,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: [
-      'dist',
-      'coverage',
-      'playwright-report',
-      'test-results',
-      'src/graphql/generated',
-      'src/components/ui',
-    ],
+    ignores: ['dist', 'src/graphql/generated', 'src/components/ui'],
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -34,7 +27,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.{ts,tsx}', '*.config.ts', 'codegen.ts', 'src/routes/index.tsx'],
+    files: ['*.config.ts', 'codegen.ts', 'src/routes/index.tsx'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'react-refresh/only-export-components': 'off' },
   },

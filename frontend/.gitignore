@@ -27,8 +27,3 @@ dist-ssr
 .env
 .env.*
 !.env.example
-
-# Test output
-coverage
-playwright-report
-test-results

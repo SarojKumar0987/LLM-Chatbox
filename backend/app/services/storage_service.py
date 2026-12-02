@@ -14,8 +14,8 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.security import create_token, verify_token
-from app.responses.exceptions import UnauthorizedException
-from app.services.storage.base_storage import FileStorage, UploadTarget
+from app.exceptions.errors import UnauthorizedException
+from app.integrations.storage.base import FileStorage, UploadTarget
 
 DOCUMENTS_PREFIX = "documents/"
 QUARANTINE_PREFIX = "quarantine/"

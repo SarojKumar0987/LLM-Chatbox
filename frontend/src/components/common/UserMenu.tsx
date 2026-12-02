@@ -13,8 +13,8 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,11 +22,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@/components/ui/DropdownMenu'
 import { ADMIN_PERMISSIONS, ROUTES } from '@/config/constants'
 import { useAuth } from '@/hooks/useAuth'
 import { useAnyPermission } from '@/hooks/usePermission'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { initials } from '@/utils/format'
 
 export function UserMenu({ compact = false }: { compact?: boolean }) {

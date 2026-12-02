@@ -3,7 +3,7 @@ import PrismAsyncLight from 'react-syntax-highlighter/dist/esm/prism-async-light
 import oneDark from 'react-syntax-highlighter/dist/esm/styles/prism/one-dark'
 import oneLight from 'react-syntax-highlighter/dist/esm/styles/prism/one-light'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { useCopy } from '@/hooks/useCopy'
 import { useTheme } from '@/hooks/useTheme'
 

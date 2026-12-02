@@ -1,8 +1,8 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import type { FieldError } from 'react-hook-form'
 
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
 
 interface FormFieldProps extends ComponentProps<typeof Input> {
   label: string

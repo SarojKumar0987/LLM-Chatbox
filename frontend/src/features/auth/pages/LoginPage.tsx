@@ -11,7 +11,7 @@ import { FormError } from '@/features/auth/components/AuthCard'
 import { GoogleSignInButton } from '@/features/auth/components/GoogleSignInButton'
 import { loginSchema, type LoginValues } from '@/features/auth/validation/schemas'
 import { useAuth } from '@/hooks/useAuth'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { errorMessage } from '@/utils/errors'
 
 const pillInput =

@@ -2,11 +2,11 @@ import { CheckCircle2, UploadCloud, XCircle } from 'lucide-react'
 import { useRef, useState, type DragEvent } from 'react'
 
 import { Spinner } from '@/components/common/Loader'
-import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
+import { Button } from '@/components/ui/Button'
+import { Progress } from '@/components/ui/Progress'
 import { DOCUMENT_EXTENSIONS, MAX_UPLOAD_MB } from '@/config/constants'
 import type { UploadItem } from '@/features/documents/hooks/useDocumentUpload'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 interface FileUploaderProps {
   onFiles: (files: File[]) => void

@@ -7,9 +7,9 @@ import { PageLoader } from '@/components/common/Loader'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { UserMenu } from '@/components/common/UserMenu'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/constants'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const NAV = [
   { to: ROUTES.profile, label: 'Profile' },

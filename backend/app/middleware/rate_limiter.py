@@ -23,17 +23,17 @@ from app.api.dependencies import (
     resolve,
     token_user_id,
 )
-from app.core.config import settings
-from app.core.constants.rate_limits import (
+from app.constants.rate_limits import (
     EXEMPT_PATH_PREFIXES,
     EXEMPT_PATH_SUFFIXES,
     api_rule,
     ip_rule,
 )
+from app.core.config import settings
 from app.core.logger import get_logger, safe_request_path
-from app.responses.exceptions import RateLimitException
-from app.responses.handlers import error_body
-from app.schemas.rate_limit import RateLimitRule
+from app.exceptions.errors import RateLimitException
+from app.exceptions.handlers import error_body
+from app.schemas.rate_limit_schema import RateLimitRule
 from app.services.rate_limit_service import RateLimitService
 
 logger = get_logger(__name__)

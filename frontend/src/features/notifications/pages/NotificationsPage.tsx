@@ -7,8 +7,8 @@ import { EmptyState, ErrorState } from '@/components/common/EmptyState'
 import { ListSkeleton } from '@/components/common/Loader'
 import { PageHeader } from '@/components/common/PageHeader'
 import { PaginationBar } from '@/components/common/DataTable'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/Button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs'
 import { PAGE_SIZE } from '@/config/constants'
 import {
   MarkAllNotificationsReadMutation,
@@ -16,7 +16,7 @@ import {
   MarkNotificationUnreadMutation,
 } from '@/graphql/mutations'
 import { NotificationsQuery, UnreadCountQuery } from '@/graphql/queries'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import { errorMessage } from '@/utils/errors'
 import { formatRelative } from '@/utils/format'
 

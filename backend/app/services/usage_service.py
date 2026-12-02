@@ -31,7 +31,7 @@ from app.repositories.plan_repository import PlanRepository
 from app.repositories.subscription_repository import SubscriptionRepository
 from app.repositories.token_usage_repository import TokenUsageRepository
 from app.repositories.usage_reservation_repository import UsageReservationRepository
-from app.schemas.usage import UsageSummary
+from app.schemas.usage_schema import UsageSummary
 from app.services.cache_service import CacheService
 from app.services.entitlement_service import EntitlementService
 from app.services.token_reservation_service import TokenReservationService, UsageMeter

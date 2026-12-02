@@ -20,7 +20,7 @@ from pathlib import PurePosixPath
 
 from app.core.config import settings
 from app.core.logger import get_logger
-from app.responses.exceptions import (
+from app.exceptions.errors import (
     PayloadTooLargeException,
     ServiceUnavailableException,
     UnsupportedMediaTypeException,

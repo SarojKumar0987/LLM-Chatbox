@@ -39,15 +39,15 @@ def worker_services(session: AsyncSession):
     """The service container in a worker, with the real providers (the API builds the
     same container from overridable FastAPI dependencies)."""
     from app.core.redis import get_redis
+    from app.integrations.embeddings.factory import get_embedding_provider
     from app.integrations.llm.factory import llm_factory
     from app.integrations.payments.factory import payment_factory
+    from app.integrations.storage.factory import get_storage
     from app.services.cache_service import CacheService
     from app.services.container import Infrastructure, ServiceContainer
     from app.services.email_service import EmailService
-    from app.services.embeddings.embedding_factory import get_embedding_provider
     from app.services.generation_control import GenerationControl
     from app.services.rate_limit_service import RateLimitService
-    from app.services.storage.storage_factory import get_storage
 
     def enqueue(document_id: uuid.UUID) -> None:
         from app.tasks.document_tasks import process_document

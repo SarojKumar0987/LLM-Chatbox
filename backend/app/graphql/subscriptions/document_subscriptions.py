@@ -12,12 +12,12 @@ import strawberry
 
 from app.core.config import settings
 from app.core.security import decode_access_token
+from app.exceptions import messages as msg
+from app.exceptions.errors import UnauthorizedException
 from app.graphql.context import GQLInfo
 from app.graphql.permissions import authenticated
 from app.graphql.types.document_type import DocumentProgressType
 from app.models.enums import DocumentStage, DocumentStatus
-from app.responses import messages as msg
-from app.responses.exceptions import UnauthorizedException
 from app.schemas.document_schema import DocumentProgressOut
 from app.utils.datetime_utils import utcnow
 

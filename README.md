@@ -3,7 +3,7 @@
 A multi-provider AI chatbot that runs entirely on a local Windows machine: Claude, OpenAI and Gemini chat with streamed replies, chat over your own documents (RAG with pgvector), paid monthly/yearly plans through Razorpay or Stripe, and a Super Admin area.
 
 - `backend/`: FastAPI + Strawberry GraphQL API, PostgreSQL, Redis, Celery (this file).
-- `frontend/`: React 19 + TypeScript + Vite, Apollo Client, Zustand, Tailwind/shadcn ([frontend/README.md](frontend/README.md)).
+- `frontend/`: React 19 + TypeScript + Vite, Apollo Client, Zustand, Tailwind/shadcn ([structure](#frontend-structure)).
 
 No Docker, cloud services or reverse proxy are needed: uploads are stored on the local disk (`UPLOAD_DIR`) and every service runs on localhost.
 
@@ -28,7 +28,7 @@ No Docker, cloud services or reverse proxy are needed: uploads are stored on the
 | Embeddings | OpenAI or Gemini, 1536 dimensions |
 | Payments | Official `razorpay` and `stripe` SDKs (Razorpay Orders + Subscriptions, Stripe Checkout), ReportLab invoices |
 | Google sign-in | Google Identity Services ID tokens verified with `google-auth` (optional) |
-| Frontend | React 19, TypeScript (strict), Vite, Apollo Client 4 (`graphql-ws`), Zustand, Tailwind CSS 4 + shadcn/ui, Vitest, Playwright |
+| Frontend | React 19, TypeScript (strict), Vite, Apollo Client 4 (`graphql-ws`), Zustand, Tailwind CSS 4 + shadcn/ui |
 
 ## Architecture
 
@@ -43,43 +43,53 @@ HTTP / WebSocket request
 services -> integrations   LLM / embedding / payment / storage strategies
 ```
 
-- **Dependency injection:** `app/api/dependencies.py` provides the infrastructure (session factory, cache, rate limiter, LLM/payment factories, storage, ...); `app/services/container.py` builds every service from one database session. Tests swap any piece through `app.dependency_overrides`.
+- **Dependency injection:** `app/api/dependencies.py` provides the infrastructure (session factory, cache, rate limiter, LLM/payment factories, storage, ...); `app/services/container.py` builds every service from one database session. Any piece can be swapped through `app.dependency_overrides`.
 - **Strategy and Factory patterns:** each external system has an interface (`BaseProvider`, `EmbeddingClient`, `PaymentGateway`, `FileStorage`), one class per provider, and a factory that picks the implementation by name.
-- **Errors:** services raise the exceptions in `app/responses/exceptions.py` (`NotFoundException`, `ForbiddenException`, `UsageLimitException`, ...). Messages live in `app/responses/messages.py`, and status codes are FastAPI's own (`app/responses/status_codes.py`). GraphQL reports these as standard errors (see below). The plain HTTP endpoints use `app/responses/handlers.py` and return `{"error": {"code", "reason", "message", "details", "request_id"}}`.
+- **Errors:** services raise the exceptions in `app/exceptions/errors.py` (`NotFoundException`, `ForbiddenException`, `UsageLimitException`, ...), all importable from `app.exceptions`. Messages live in `app/exceptions/messages.py`, and status codes are FastAPI's own (`app/exceptions/status_codes.py`). GraphQL reports these as standard errors (see below). The plain HTTP endpoints use `app/exceptions/handlers.py` and return `{"error": {"code", "reason", "message", "details", "request_id"}}`.
 - **Logging:** one JSON line per log entry, tagged with `request_id` and `user_id`. Every HTTP response carries an `X-Request-ID` header. Unexpected errors are logged with their traceback and never sent to clients.
 
 ```
 backend/app/
 ├── main.py                 app factory: middleware, exception handlers, /graphql, /health, /api
 ├── core/                   config, lifespan, logger, security, database, redis (pool, health),
-│   │                       cache_invalidation (drops cache entries after commits)
-│   └── constants/          cache_keys.py (every cache key), rate_limits.py (every limit)
+│                           metrics, cache_invalidation (drops cache entries after commits)
+├── constants/              cache_keys.py (every cache key), rate_limits.py (every limit), roles.py
+├── exceptions/             errors.py (exception classes), handlers.py, messages.py, status_codes.py
+│                           (shared by GraphQL and HTTP)
 ├── graphql/
 │   ├── schema.py           schema (root types discovered from queries/, mutations/, subscriptions/),
 │   │                       serial field execution
 │   ├── router.py           /graphql: WebSocket auth, upload CSRF + size checks
 │   ├── context.py          per-request context: lazy DB session, services, current user, loaders
+│   ├── loaders.py          request-scoped DataLoaders (batch nested fields into one query)
 │   ├── permissions.py      authenticated(), requires("perm")
 │   ├── error_formatter.py  extensions.code, masking of internal errors
 │   ├── extensions/         rate_limit.py (limited(rule), plan_limited()),
-│   │                       query_complexity.py (depth, aliases, tokens, cost)
-│   └── queries/ mutations/ subscriptions/ types/ inputs/ loaders/
-├── responses/              status_codes, messages, exceptions, handlers (shared by GraphQL and HTTP)
-├── api/                    dependencies.py; routes/: health, webhook (Razorpay/Stripe), invoice PDF
-├── schemas/                Pydantic models (validation, and the base of the GraphQL types);
-│                           usage.py (usage, limits, entitlements), rate_limit.py (rules, results)
-├── services/               container + auth, user, role, chat, document, storage_service, rag_service, plan,
-│                           subscription, payment, invoice, email, misc (audit, notifications,
-│                           feedback), cache_service, rate_limit_service, entitlement_service,
-│                           usage_limit_service, token_reservation_service, usage_service, stats
-├── repositories/           base_repository + one per aggregate (token_usage, daily_usage,
-│                           usage_reservation, ...)
-├── middleware/             request ID, request logging, rate_limiter (transport limits, 429)
-│   ├── rag/                document_loader, text_splitter, embedding_service, vector_store,
-│   │                       retrieval_service, context_builder
-│   ├── embeddings/         base_embedding, openai_embedding, gemini_embedding, embedding_factory
-│   └── storage/            base_storage, local_storage, storage_factory
-├── integrations/           llm/, payments/
+│   │                       query_complexity.py (depth, aliases, tokens, cost), operation_metrics.py
+│   ├── queries/            <feature>_queries.py
+│   ├── mutations/          <feature>_mutations.py
+│   ├── subscriptions/      <feature>_subscriptions.py
+│   ├── types/              <feature>_type.py
+│   └── inputs/             <feature>_input.py
+├── api/                    dependencies.py, router.py; routes/: health.py, webhooks.py (Razorpay/Stripe),
+│                           files.py (document upload target, invoice PDF download)
+├── schemas/                Pydantic models, <feature>_schema.py (validation, and the base of the
+│                           GraphQL types); usage_schema.py, rate_limit_schema.py
+├── services/               container + one <feature>_service.py per area: auth, google_auth, user, role,
+│   │                       permission, chat, document, storage, plan, subscription, payment, invoice,
+│   │                       email, audit (audit trail + log viewer), notification, feedback, cache,
+│   │                       rate_limit, entitlement, usage_limit, token_reservation, usage, stats
+│   └── rag/                rag_service, document_loader, text_splitter, embedding_service,
+│                           vector_store, retrieval_service, context_builder
+├── repositories/           base_repository + one <entity>_repository.py per aggregate
+│                           (notification, feedback, audit_log, token_usage, daily_usage, ...)
+├── middleware/             request_id, request_logger, rate_limiter (transport limits, 429),
+│                           security_headers
+├── integrations/           external systems, each with base.py (interface) + factory.py:
+│   ├── llm/                openai_client, anthropic_client, gemini_client
+│   ├── embeddings/         openai_embedding, gemini_embedding
+│   ├── payments/           razorpay_gateway, stripe_gateway
+│   └── storage/            local (local disk storage)
 ├── tasks/                  celery_app, celery_config, celery_schedule, base (locks, retries);
 │                           subscription, payment, invoice, usage, email, notification,
 │                           cleanup and document tasks
@@ -88,6 +98,32 @@ backend/app/
 ├── models/                 SQLAlchemy models
 └── seeders/                roles, permissions, providers/models, plans
 ```
+
+### Frontend structure
+
+```
+frontend/src/
+├── main.tsx, App.tsx       entry point and root component
+├── assets/styles/          globals.css (Tailwind)
+├── components/
+│   ├── ui/                 shadcn/Radix primitives (Button.tsx, Dialog.tsx, ...)
+│   └── common/             shared app components (DataTable, PageHeader, Can, Loader, ...)
+├── layouts/                AuthLayout, ChatLayout, DashboardLayout, AdminLayout
+├── features/<feature>/     pages/, components/, hooks/, utils/, validation/ for one feature:
+│                           auth, chat, conversations, documents, subscriptions, payments,
+│                           invoices, notifications, usage, profile, settings, admin
+├── graphql/                client.ts (Apollo links), session.ts (token refresh), queries/,
+│                           mutations/, subscriptions/, fragments/, generated/ (codegen output)
+├── hooks/                  shared hooks (useAuth, usePermission, useTheme, useDebounce, useCopy)
+├── stores/                 Zustand stores (authStore, chatStore, themeStore, uiStore)
+├── routes/                 index.tsx (route table), ProtectedRoute, GuestRoute, PermissionRoute
+├── providers/              AppProvider, ThemeProvider
+├── config/                 env.ts, constants.ts
+├── types/                  shared type declarations
+└── utils/                  cn.ts (class names), csv.ts, errors.ts, format.ts
+```
+
+Naming: components and pages are PascalCase (`ChatPage.tsx`), hooks are `useX.ts`, stores are `xStore.ts`, and helpers are camelCase. Imports use the `@/` alias for `src/`.
 
 ## Running locally (Windows)
 
@@ -120,7 +156,7 @@ celery -A app.tasks.celery_app worker --loglevel=info --pool=solo   # --pool=sol
 celery -A app.tasks.celery_app beat --loglevel=info
 ```
 
-The frontend, in another terminal (see [frontend/README.md](frontend/README.md)):
+The frontend, in another terminal (see [Frontend structure](#frontend-structure)):
 
 ```powershell
 cd frontend
@@ -224,14 +260,14 @@ Some errors add `extensions.reason` (`FEATURE_UNAVAILABLE`, `USAGE_LIMIT_EXCEEDE
   - Rate limits fall back to an in-process limiter instead of failing open.
   - Usage limits are enforced by PostgreSQL alone.
 
-**Caching** (`app/services/cache_service.py`, keys in `app/core/constants/cache_keys.py`):
+**Caching** (`app/services/cache_service.py`, keys in `app/constants/cache_keys.py`):
 - **What's cached:** active plans, each plan's limits/features/models, active LLM models, role permissions, and each user's current subscription.
 - **Invalidation:** a commit that changes a subscription, plan, plan feature/model, LLM model/provider, role or permission drops the related entries right after it succeeds (`AppSession`, `app/core/cache_invalidation.py`). This covers payments, refunds, upgrades, downgrades and expiry alike.
 - **Never cached:** passwords, tokens and payment credentials. `Cache.set` refuses values with such fields.
 - Conversation history isn't cached either: it changes with every message and branch, so caching it would risk serving a stale context.
 - **Expiry safety:** paid access ends when the paid period (plus grace) ends, even before the expiry job runs. So a cached subscription never extends access.
 
-**Rate limits** (rules in `app/core/constants/rate_limits.py`, service in `app/services/rate_limit_service.py`) are a sliding window in one Lua script, so concurrent requests on any number of workers can't slip past.
+**Rate limits** (rules in `app/constants/rate_limits.py`, service in `app/services/rate_limit_service.py`) are a sliding window in one Lua script, so concurrent requests on any number of workers can't slip past.
 
 | Limit | Default | Applies to |
 |---|---|---|
@@ -450,32 +486,22 @@ subscription Send($conversationId: UUID!, $input: SendMessageInput!) {
 
 Scanned PDFs have no text layer and fail with a clear message; they need OCR first.
 
-## Testing
+## Code quality
 
 ```powershell
 cd backend
-pip install -r requirements-dev.txt   # test tools (pytest, pytest-asyncio)
-pytest                     # unit tests: no database, Redis or API keys needed
+pip install -r requirements-dev.txt   # ruff, mypy, bandit, pip-audit
+ruff check . ; ruff format --check .
+mypy app
+bandit -c pyproject.toml -r app
+pip-audit -r requirements.txt
 ```
-
-Set `TEST_DATABASE_URL` in the ignored backend `.env` to a separate local PostgreSQL control database. The test role needs permission to create databases and run migrations with pgvector and pg_trgm. Each run creates a uniquely named database, applies Alembic, resets only that database between tests, and drops it at teardown. The application database and control database are preserved.
 
 ```powershell
-python -m pytest -v -rs --tb=short
-python -m pytest --cov=app --cov-report=term-missing --cov-report=html
+cd frontend
+npm run lint ; npm run typecheck ; npm run format:check
+npm run build
 ```
-
-The suite uses temporary RSA keys. Integration tests exercise GraphQL over HTTP and WebSocket, file transfers, payment webhooks, PostgreSQL repositories, and vector search. LLM, embedding, and payment network calls use test doubles. Payment and webhook signature verification still use the SDKs.
-
-Payment adapter round trips run offline by default. To exercise the provider sandbox APIs, configure test-mode credentials and run:
-
-```powershell
-$env:RUN_SANDBOX_TESTS="1"
-python -m pytest -m sandbox
-Remove-Item Env:RUN_SANDBOX_TESTS
-```
-
-The Redis integration checks use `redis://127.0.0.1:6379/15`. Override this with `TEST_REDIS_URL` if needed. Only keys under a random test prefix are touched.
 
 ## Database migrations
 
@@ -491,7 +517,7 @@ The initial migration creates the pgvector extension and the original 27 tables;
 
 | Symptom | Fix |
 |---|---|
-| `password authentication failed` / `alembic current` can't connect | The user, password or database in `DATABASE_URL` is wrong for your local server. Write `@` in a password as `%40`. Tests use `TEST_DATABASE_URL`, whose role needs `CREATEDB`. |
+| `password authentication failed` / `alembic current` can't connect | The user, password or database in `DATABASE_URL` is wrong for your local server. Write `@` in a password as `%40`. |
 | `/health/ready` reports `database: error` | Same as above, or PostgreSQL isn't running (`Get-Service postgresql*`). The API still starts and answers `/health`. |
 | Redis timeouts on Windows | Use `127.0.0.1`, not `localhost`, in `REDIS_URL` (IPv6 lookup delays). |
 | Celery worker hangs or fails on Windows | Start it with `--pool=solo`. |

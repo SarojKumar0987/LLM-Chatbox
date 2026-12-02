@@ -24,8 +24,8 @@ import { useState, type ReactNode } from 'react'
 
 import { EmptyState, ErrorState } from '@/components/common/EmptyState'
 import { ListSkeleton } from '@/components/common/Loader'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
 import {
   Table,
   TableBody,
@@ -33,7 +33,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
+} from '@/components/ui/Table'
 
 /** Features shared by every table: client-side sorting of the loaded page (lists are
  * paginated, searched and filtered by the server). */

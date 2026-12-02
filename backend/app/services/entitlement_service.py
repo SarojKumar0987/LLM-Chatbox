@@ -13,18 +13,18 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
+from app.constants import cache_keys
 from app.core.config import settings
-from app.core.constants import cache_keys
 from app.core.logger import get_logger
+from app.exceptions.errors import (
+    FeatureNotAvailableException,
+    ServiceUnavailableException,
+)
 from app.models import LLMModel, Plan, Subscription
 from app.models.enums import SubscriptionStatus
 from app.repositories.plan_repository import PlanRepository
 from app.repositories.subscription_repository import SubscriptionRepository
-from app.responses.exceptions import (
-    FeatureNotAvailableException,
-    ServiceUnavailableException,
-)
-from app.schemas.usage import Entitlements
+from app.schemas.usage_schema import Entitlements
 from app.services.cache_service import CacheService
 from app.utils.datetime_utils import (
     from_iso,
